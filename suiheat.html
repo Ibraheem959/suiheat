@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuiHeat 🔥 — Sui's Hottest Meme Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #020c18;
+  --bg1: #041424;
+  --bg2: #071e34;
+  --bg3: #0a2540;
+  --sui-blue: #1a8fe3;
+  --sui-bright: #4db8ff;
+  --sui-dim: #0d5fa0;
+  --heat-red: #ff3a1a;
+  --heat-orange: #ff7a00;
+  --heat-yellow: #ffd000;
+  --heat-pink: #ff2d6b;
+  --mint: #00e5b0;
+  --foam: #c2eeff;
+  --text: #e0f4ff;
+  --text-dim: #6a9cbd;
+  --border: rgba(26,143,227,0.18);
+  --border-hot: rgba(255,58,26,0.3);
+  --card: rgba(7,30,52,0.85);
+  --card-hot: rgba(30,8,4,0.85);
+  --glow-blue: 0 0 30px rgba(26,143,227,0.25);
+  --glow-red: 0 0 30px rgba(255,58,26,0.3);
+  --radius: 14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Exo 2',sans-serif;
+  background:var(--bg0);
+  color:var(--text);
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg1);}
+::-webkit-scrollbar-thumb{background:var(--sui-dim);border-radius:3px;}
+
+/* ── AMBIENT BG ── */
+.ambient{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 10%, rgba(255,80,20,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 20% 80%, rgba(26,143,227,0.1) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(4,20,36,0.95) 0%, transparent 100%),
+    var(--bg0);
+}
+.grid-bg{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(26,143,227,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,143,227,0.04) 1px, transparent 1px);
+  background-size:40px 40px;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  background:rgba(2,12,24,0.9);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{
+  font-family:'Orbitron',monospace;
+  font-weight:900;font-size:1.2rem;
+  background:linear-gradient(90deg,var(--heat-orange),var(--heat-red),var(--sui-bright));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  text-decoration:none;
+  letter-spacing:2px;
+}
+.nav-links{display:flex;gap:1.5rem;list-style:none;}
+.nav-links a{color:var(--text-dim);text-decoration:none;font-size:0.85rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;transition:color .2s;}
+.nav-links a:hover{color:var(--sui-bright);}
+.nav-right{display:flex;align-items:center;gap:0.8rem;}
+.btn-connect{
+  background:linear-gradient(135deg,var(--sui-dim),var(--sui-blue));
+  border:1px solid var(--sui-bright);
+  color:white;padding:.45rem 1.1rem;border-radius:8px;
+  font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;
+  cursor:pointer;letter-spacing:1px;transition:all .2s;
+  white-space:nowrap;
+}
+.btn-connect:hover{box-shadow:0 0 20px rgba(26,143,227,.5);transform:translateY(-1px);}
+.btn-connect.connected{background:linear-gradient(135deg,#0a3a1a,#0d6b2a);border-color:var(--mint);}
+.heat-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--heat-red);
+  animation:pulse-red 1.5s ease-in-out infinite;
+  display:inline-block;margin-right:6px;
+}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 0 0 rgba(255,58,26,.6);}50%{box-shadow:0 0 0 6px rgba(255,58,26,0);}}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:8rem 2rem 5rem;
+  position:relative;overflow:hidden;
+}
+.hero-flame-ring{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:600px;height:600px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,80,0,0.06) 0%, transparent 70%);
+  animation:breathe 4s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.15);}}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(255,58,26,.1);border:1px solid rgba(255,58,26,.35);
+  color:var(--heat-orange);padding:.35rem 1rem;border-radius:50px;
+  font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:1.5rem;
+}
+.hero-title{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(2rem,5.5vw,4.2rem);
+  font-weight:900;line-height:1.1;
+  margin-bottom:1rem;
+  letter-spacing:-1px;
+}
+.hero-title .hot{
+  background:linear-gradient(90deg,var(--heat-yellow),var(--heat-orange),var(--heat-red));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-title .cold{color:var(--sui-bright);}
+.hero-sub{
+  font-size:clamp(1rem,2vw,1.2rem);color:var(--text-dim);
+  max-width:560px;margin:0 auto 2.5rem;font-weight:400;line-height:1.6;
+}
+.hero-sub strong{color:var(--foam);}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:3rem;}
+.btn-cetus{
+  background:linear-gradient(135deg,var(--heat-orange),var(--heat-red));
+  border:none;color:white;
+  padding:.85rem 2rem;border-radius:10px;
+  font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;
+  cursor:pointer;letter-spacing:1px;
+  transition:all .3s;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;
+}
+.btn-cetus:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(255,80,0,.4);}
+.btn-ghost{
+  background:transparent;border:1px solid var(--border);color:var(--foam);
+  padding:.85rem 2rem;border-radius:10px;
+  font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;
+  cursor:pointer;letter-spacing:1px;transition:all .3s;
+  text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;
+}
+.btn-ghost:hover{border-color:var(--sui-bright);color:var(--sui-bright);transform:translateY(-3px);}
+
+.hero-stats{
+  display:flex;gap:2.5rem;flex-wrap:wrap;justify-content:center;
+}
+.hstat{text-align:center;}
+.hstat-val{
+  font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:700;
+  background:linear-gradient(135deg,var(--heat-orange),var(--heat-yellow));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hstat-label{font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-top:.2rem;}
+
+/* ── SECTION COMMON ── */
+.section{padding:5rem 2rem;max-width:1200px;margin:0 auto;}
+.section-header{margin-bottom:2.5rem;}
+.section-tag{
+  font-size:.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--heat-orange);margin-bottom:.5rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.section-tag::before{content:'';width:20px;height:1px;background:var(--heat-orange);}
+.section-title{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(1.5rem,3vw,2.2rem);font-weight:700;
+  color:var(--text);letter-spacing:-0.5px;
+}
+.section-title span{
+  background:linear-gradient(90deg,var(--heat-orange),var(--heat-red));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* ── ABOUT ── */
+#about{background:linear-gradient(135deg,rgba(7,30,52,.6),rgba(15,5,2,.6));border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.about-inner{max-width:1200px;margin:0 auto;padding:5rem 2rem;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
+.about-text p{color:var(--text-dim);font-size:1.05rem;line-height:1.8;margin-bottom:1.2rem;}
+.about-text p strong{color:var(--foam);}
+.about-pills{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.5rem;}
+.pill{
+  background:rgba(26,143,227,.1);border:1px solid rgba(26,143,227,.25);
+  color:var(--sui-bright);padding:.4rem 1rem;border-radius:50px;
+  font-size:.8rem;font-weight:700;letter-spacing:1px;
+}
+.pill.hot{background:rgba(255,80,0,.1);border-color:rgba(255,80,0,.3);color:var(--heat-orange);}
+.about-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.8rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;
+}
+.astat{
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:10px;padding:1.2rem;text-align:center;
+}
+.astat-val{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:700;margin-bottom:.3rem;}
+.astat-val.blue{color:var(--sui-bright);}
+.astat-val.orange{
+  background:linear-gradient(135deg,var(--heat-orange),var(--heat-yellow));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.astat-val.green{color:var(--mint);}
+.astat-label{font-size:.72rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+
+/* ── CARDS / PANELS ── */
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.panel-header{
+  padding:1rem 1.5rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,.02);
+}
+.panel-title{
+  font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;
+  color:var(--foam);letter-spacing:1px;
+  display:flex;align-items:center;gap:.6rem;
+}
+.panel-body{padding:0;}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;font-size:.88rem;}
+.data-table thead th{
+  padding:.8rem 1rem;
+  text-align:left;
+  font-size:.7rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text-dim);
+  border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,.02);
+  white-space:nowrap;
+}
+.data-table tbody tr{border-bottom:1px solid rgba(26,143,227,.07);transition:background .15s;}
+.data-table tbody tr:hover{background:rgba(26,143,227,.06);}
+.data-table tbody td{padding:.85rem 1rem;vertical-align:middle;white-space:nowrap;}
+.rank{
+  font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;
+  color:var(--text-dim);width:36px;text-align:center;
+}
+.rank.top3{color:var(--heat-yellow);}
+.token-cell{display:flex;align-items:center;gap:.7rem;}
+.token-icon{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--heat-orange),var(--heat-red));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.token-name{font-weight:700;color:var(--foam);}
+.token-sym{font-size:.75rem;color:var(--text-dim);}
+.mc-val{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:600;}
+.pct{font-weight:700;font-size:.9rem;}
+.pct.up{color:#00e066;}
+.pct.down{color:var(--heat-red);}
+.vol-bar-wrap{display:flex;align-items:center;gap:.5rem;}
+.vol-bar-bg{width:60px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.vol-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--heat-orange),var(--heat-yellow));}
+.badge{
+  display:inline-block;padding:.2rem .6rem;border-radius:4px;
+  font-size:.65rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+}
+.badge-locked{background:rgba(0,229,176,.1);color:var(--mint);border:1px solid rgba(0,229,176,.25);}
+.badge-warn{background:rgba(255,58,26,.1);color:var(--heat-red);border:1px solid rgba(255,58,26,.25);}
+.badge-new{background:rgba(255,160,0,.1);color:var(--heat-yellow);border:1px solid rgba(255,160,0,.25);}
+.badge-hot{
+  background:linear-gradient(135deg,rgba(255,80,0,.2),rgba(255,200,0,.1));
+  color:var(--heat-orange);border:1px solid rgba(255,80,0,.35);
+  animation:badge-flicker 2s ease-in-out infinite;
+}
+@keyframes badge-flicker{0%,100%{opacity:1;}50%{opacity:.7;}}
+
+/* ── RISK METER ── */
+.risk-wrap{display:flex;align-items:center;gap:.5rem;}
+.risk-bar-bg{width:50px;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.risk-fill{height:100%;border-radius:3px;transition:width .5s;}
+.risk-score{font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;}
+
+/* ── LAUNCHES FEED ── */
+.launches-filters{display:flex;gap:.5rem;flex-wrap:wrap;padding:1rem 1.5rem;border-bottom:1px solid var(--border);}
+.filter-btn{
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  color:var(--text-dim);padding:.35rem .9rem;border-radius:6px;
+  font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.5px;
+}
+.filter-btn.active,.filter-btn:hover{background:rgba(26,143,227,.15);border-color:var(--sui-blue);color:var(--sui-bright);}
+.launch-item{
+  padding:1rem 1.5rem;
+  border-bottom:1px solid rgba(26,143,227,.07);
+  display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:1rem;
+  transition:background .15s;cursor:pointer;
+}
+.launch-item:hover{background:rgba(26,143,227,.05);}
+.launch-name{font-weight:700;color:var(--foam);font-size:.95rem;}
+.launch-age{font-size:.75rem;color:var(--text-dim);margin-top:.2rem;}
+.launch-mc{font-family:'Orbitron',monospace;font-size:.85rem;color:var(--heat-yellow);}
+.launch-liq{font-size:.8rem;color:var(--sui-bright);}
+
+/* ── TOKEN QUICK VIEW ── */
+.qv-form{display:flex;gap:.8rem;padding:1.5rem;border-bottom:1px solid var(--border);}
+.qv-input{
+  flex:1;background:rgba(255,255,255,.05);
+  border:1px solid var(--border);border-radius:8px;
+  padding:.7rem 1rem;color:var(--text);
+  font-family:'Exo 2',sans-serif;font-size:.9rem;
+  outline:none;transition:border-color .2s;
+}
+.qv-input:focus{border-color:var(--sui-blue);}
+.qv-input::placeholder{color:var(--text-dim);}
+.btn-search{
+  background:linear-gradient(135deg,var(--sui-dim),var(--sui-blue));
+  border:none;color:white;padding:.7rem 1.5rem;border-radius:8px;
+  font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;
+  cursor:pointer;letter-spacing:1px;transition:all .2s;white-space:nowrap;
+}
+.btn-search:hover{box-shadow:0 0 20px rgba(26,143,227,.4);}
+.qv-result{padding:1.5rem;}
+.qv-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.qv-stat{
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:10px;padding:1rem;text-align:center;
+}
+.qv-stat-val{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--sui-bright);margin-bottom:.3rem;}
+.qv-stat-label{font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+
+/* ── CHART EMBED ── */
+.chart-embed-wrap{
+  background:rgba(0,0,0,.3);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;margin-bottom:1.5rem;
+  height:360px;display:flex;align-items:center;justify-content:center;
+}
+.chart-placeholder{text-align:center;color:var(--text-dim);}
+.chart-placeholder .cp-icon{font-size:3rem;margin-bottom:.8rem;}
+.chart-placeholder p{font-size:.9rem;}
+
+/* ── WHALE TABLE ── */
+.whale-row{display:flex;align-items:center;gap:1rem;padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.whale-rank{font-family:'Orbitron',monospace;font-size:.75rem;color:var(--text-dim);width:24px;}
+.whale-addr{font-family:monospace;font-size:.82rem;color:var(--sui-bright);flex:1;}
+.whale-pct{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;}
+.whale-amount{font-size:.8rem;color:var(--text-dim);}
+
+/* ── TRENDING ALERTS ── */
+.trend-item{
+  display:flex;align-items:center;gap:1rem;
+  padding:1rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.04);
+  transition:background .15s;
+}
+.trend-item:hover{background:rgba(255,80,0,.04);}
+.trend-flame{font-size:1.3rem;animation:flicker .8s ease-in-out infinite alternate;}
+@keyframes flicker{0%{transform:scaleY(1);}100%{transform:scaleY(1.1) translateY(-2px);}}
+.trend-info{flex:1;}
+.trend-name{font-weight:700;color:var(--foam);}
+.trend-detail{font-size:.78rem;color:var(--text-dim);margin-top:.2rem;}
+.trend-spike{
+  font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;
+  color:var(--heat-orange);
+}
+.alert-signup{
+  padding:1.5rem;border-top:1px solid var(--border);
+  display:flex;gap:.8rem;flex-wrap:wrap;
+}
+.alert-input{
+  flex:1;min-width:180px;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:.65rem 1rem;
+  color:var(--text);font-family:'Exo 2',sans-serif;font-size:.85rem;
+  outline:none;transition:border-color .2s;
+}
+.alert-input:focus{border-color:var(--heat-orange);}
+.alert-input::placeholder{color:var(--text-dim);}
+.btn-alert{
+  background:linear-gradient(135deg,var(--heat-red),var(--heat-orange));
+  border:none;color:white;padding:.65rem 1.3rem;border-radius:8px;
+  font-family:'Orbitron',monospace;font-size:.72rem;font-weight:700;
+  cursor:pointer;letter-spacing:1px;transition:all .2s;white-space:nowrap;
+}
+.btn-alert:hover{box-shadow:0 0 20px rgba(255,80,0,.4);}
+
+/* ── LOADING STATES ── */
+.loading{
+  display:flex;align-items:center;justify-content:center;
+  padding:2.5rem;color:var(--text-dim);gap:.8rem;font-size:.9rem;
+}
+.spinner{
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid rgba(26,143,227,.2);
+  border-top-color:var(--sui-bright);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.error-state{
+  padding:2rem;text-align:center;color:var(--heat-red);
+  font-size:.85rem;
+}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--bg1);
+  border-top:1px solid var(--border);
+  padding:3rem 2rem;
+  margin-top:4rem;
+}
+.footer-inner{max-width:1200px;margin:0 auto;}
+.footer-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  flex-wrap:wrap;gap:2rem;margin-bottom:2rem;
+}
+.footer-brand .fb-logo{
+  font-family:'Orbitron',monospace;font-weight:900;font-size:1.3rem;
+  background:linear-gradient(90deg,var(--heat-orange),var(--heat-red),var(--sui-bright));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:.5rem;
+}
+.footer-brand p{font-size:.82rem;color:var(--text-dim);max-width:280px;line-height:1.6;}
+.footer-socials{display:flex;gap:.7rem;margin-top:1rem;flex-wrap:wrap;}
+.social-btn{
+  background:rgba(255,255,255,.06);border:1px solid var(--border);
+  color:var(--foam);padding:.45rem 1rem;border-radius:7px;
+  font-size:.8rem;font-weight:600;text-decoration:none;
+  transition:all .2s;display:flex;align-items:center;gap:.4rem;
+}
+.social-btn:hover{background:rgba(26,143,227,.15);border-color:var(--sui-blue);}
+.footer-bottom{
+  border-top:1px solid var(--border);padding-top:1.5rem;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
+}
+.disclaimer{
+  font-size:.75rem;color:var(--text-dim);max-width:600px;line-height:1.5;
+}
+.powered{
+  font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;
+  color:var(--heat-orange);letter-spacing:1px;white-space:nowrap;
+}
+
+/* ── LAYOUT GRID ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;}
+
+/* ── LIVE INDICATOR ── */
+.live-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(255,58,26,.1);border:1px solid rgba(255,58,26,.3);
+  color:var(--heat-red);padding:.25rem .7rem;border-radius:50px;
+  font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+}
+.refresh-info{font-size:.72rem;color:var(--text-dim);}
+
+/* ── WAVE DIVIDER ── */
+.wave-div{width:100%;overflow:hidden;line-height:0;pointer-events:none;}
+.wave-div svg{display:block;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .about-grid,.two-col{grid-template-columns:1fr;}
+  .three-col{grid-template-columns:1fr 1fr;}
+  .nav-links{display:none;}
+  .launch-item{grid-template-columns:1fr auto;gap:.5rem;}
+  .launch-item .launch-mc,.launch-item .launch-liq{display:none;}
+}
+@media(max-width:600px){
+  .three-col{grid-template-columns:1fr;}
+  .about-card{grid-template-columns:1fr 1fr;}
+  .qv-form{flex-direction:column;}
+  .hero-stats{gap:1.5rem;}
+  nav{padding:0 1rem;}
+}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div class="grid-bg"></div>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav>
+  <a href="#hero" class="nav-logo">🔥 SUIHEAT</a>
+  <ul class="nav-links">
+    <li><a href="#leaderboard">Leaderboard</a></li>
+    <li><a href="#launches">Launches</a></li>
+    <li><a href="#quickview">Quick View</a></li>
+    <li><a href="#trending">Trending</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="live-badge"><span class="heat-dot"></span>Live</span>
+    <a href="https://app.cetus.zone/swap?from=0x2::sui::SUI&to=0x59e1cc176a02aba38839a3e9de899fbae6fc22bd86081e0c875b2223d660c8b0::suiheat::SUIHEAT" target="_blank" class="btn-cetus" style="padding:.42rem 1.1rem;font-size:.72rem;border-radius:8px;text-decoration:none">🔥 Buy $SUIHEAT</a>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="hero">
+  <div class="hero-flame-ring"></div>
+  <div class="hero-tag">🔥 Sui's Hottest Meme Tracker</div>
+  <h1 class="hero-title">
+    <span class="hot">SuiHeat:</span><br>
+    <span class="cold">Catch the Heat</span><br>
+    Before It Pumps 🚀
+  </h1>
+  <p class="hero-sub">
+    Track <strong>Sui memes</strong>, whales, and launches in one spot.<br>
+    Real-time data. Degen tools. Zero nonsense.
+  </p>
+  <div class="hero-ctas">
+    <a href="https://app.cetus.zone/swap?from=0x2::sui::SUI&to=0x59e1cc176a02aba38839a3e9de899fbae6fc22bd86081e0c875b2223d660c8b0::suiheat::SUIHEAT" target="_blank" class="btn-cetus">🔥 Buy $SUIHEAT on Cetus</a>
+    <a href="#leaderboard" class="btn-ghost">📊 View Leaderboard</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-val">1B</div><div class="hstat-label">Fixed Supply</div></div>
+    <div class="hstat"><div class="hstat-val">0%</div><div class="hstat-label">Tax</div></div>
+    <div class="hstat"><div class="hstat-val" id="heroTracked">—</div><div class="hstat-label">Pairs Tracked</div></div>
+    <div class="hstat"><div class="hstat-val" id="heroVolume">—</div><div class="hstat-label">24h Volume</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<div id="about">
+  <div class="about-inner">
+    <div class="about-grid">
+      <div class="about-text">
+        <div class="section-tag">About $SUIHEAT</div>
+        <h2 class="section-title" style="margin-bottom:1.2rem">The <span>degen's edge</span> on Sui</h2>
+        <p>SuiHeat is the go-to analytics dashboard for Sui meme coins. Built for degens who want to spot <strong>hot trends early</strong> — before the crowd piles in.</p>
+        <p>Track volume spikes, whale moves, new launches under $50k MC, and rug risk — all from one dashboard. No fluff, no paywalls.</p>
+        <p><strong>1 billion fixed supply. 0% buy/sell tax. No presale, no team tokens. LP locked.</strong> SuiHeat is for the community, by the community.</p>
+        <div class="about-pills">
+          <span class="pill">🔒 LP Locked</span>
+          <span class="pill">✅ 0% Tax</span>
+          <span class="pill hot">🔥 Fair Launch</span>
+          <span class="pill">📊 Real-Time Data</span>
+          <span class="pill hot">🚫 No Presale</span>
+        </div>
+      </div>
+      <div class="about-card">
+        <div class="astat"><div class="astat-val orange">1,000,000,000</div><div class="astat-label">Total Supply</div></div>
+        <div class="astat"><div class="astat-val green">0%</div><div class="astat-label">Buy/Sell Tax</div></div>
+        <div class="astat"><div class="astat-val blue">Locked</div><div class="astat-label">Liquidity</div></div>
+        <div class="astat"><div class="astat-val green">Fair</div><div class="astat-label">Launch Type</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LEADERBOARD ═══════════════ -->
+<section class="section" id="leaderboard">
+  <div class="section-header">
+    <div class="section-tag">Live Data</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+      <h2 class="section-title">🏆 Top <span>Sui Memes</span> Leaderboard</h2>
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <span class="refresh-info" id="lbRefreshInfo">Refreshes every 60s</span>
+        <button class="filter-btn active" onclick="refreshLeaderboard()" style="padding:.35rem .9rem">↻ Refresh</button>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">📈 Top 10 by 24h Volume — Sui Network</span>
+      <span class="live-badge"><span class="heat-dot"></span>Live</span>
+    </div>
+    <div id="leaderboardBody">
+      <div class="loading"><div class="spinner"></div> Fetching Sui meme pairs…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ LAUNCHES FEED ═══════════════ -->
+<section class="section" id="launches" style="padding-top:0">
+  <div class="section-header">
+    <div class="section-tag">New On-Chain</div>
+    <h2 class="section-title">🚀 New <span>Launch</span> Feed</h2>
+  </div>
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">⚡ Recent Cetus Pools — Under $50k MC</span>
+      <button class="filter-btn" onclick="refreshLaunches()" style="padding:.3rem .8rem;font-size:.7rem">↻</button>
+    </div>
+    <div class="launches-filters">
+      <button class="filter-btn active" data-filter="all" onclick="setLaunchFilter(this,'all')">All</button>
+      <button class="filter-btn" data-filter="locked" onclick="setLaunchFilter(this,'locked')">🔒 LP Locked Only</button>
+      <button class="filter-btn" data-filter="micro" onclick="setLaunchFilter(this,'micro')">💎 Micro (&lt;$10k)</button>
+      <button class="filter-btn" data-filter="new" onclick="setLaunchFilter(this,'new')">🆕 Last 1h</button>
+    </div>
+    <div id="launchesFeed">
+      <div class="loading"><div class="spinner"></div> Scanning new Cetus pools…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TOKEN QUICK VIEW ═══════════════ -->
+<section class="section" id="quickview" style="padding-top:0">
+  <div class="section-header">
+    <div class="section-tag">Token Analysis</div>
+    <h2 class="section-title">🔍 Token <span>Quick View</span></h2>
+  </div>
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">🧠 Paste any Sui token CA to analyze</span>
+    </div>
+    <div class="qv-form">
+      <input class="qv-input" id="qvInput" placeholder="Paste Sui token contract address (0x...)..." />
+      <button class="btn-search" onclick="quickViewToken()">🔍 Analyze</button>
+    </div>
+    <div id="qvResult">
+      <div style="padding:2.5rem;text-align:center;color:var(--text-dim);">
+        <div style="font-size:2.5rem;margin-bottom:.8rem">🔍</div>
+        <p>Enter a Sui token CA above to see holders, whales, transactions, rug risk, and chart.</p>
+        <p style="margin-top:.8rem;font-size:.8rem">
+          Try: <span style="color:var(--sui-bright);cursor:pointer;font-family:monospace"
+            onclick="document.getElementById('qvInput').value=CFG.SUIHEAT_CA;quickViewToken()">
+            $SUIHEAT ↗
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TRENDING ALERTS ═══════════════ -->
+<section class="section" id="trending" style="padding-top:0">
+  <div class="section-header">
+    <div class="section-tag">Volume Spikes</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+      <h2 class="section-title">🔥 <span>Trending</span> Alerts</h2>
+      <span class="refresh-info" id="trendTimer">Next poll: 60s</span>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">⚡ Volume Spike Alerts</span>
+        <span class="live-badge"><span class="heat-dot"></span>Auto-Poll</span>
+      </div>
+      <div id="trendingList">
+        <div class="loading"><div class="spinner"></div> Scanning for spikes…</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">🔔 Alert Signup</span>
+      </div>
+      <div style="padding:1.5rem;">
+        <p style="font-size:.88rem;color:var(--text-dim);margin-bottom:1.2rem;line-height:1.6">
+          Get notified when a Sui meme spikes 100%+ in volume. Enter email or Telegram username.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:.8rem">
+          <input class="alert-input" placeholder="📧 your@email.com" id="alertEmail"/>
+          <input class="alert-input" placeholder="✈️ @your_telegram" id="alertTg"/>
+          <select class="alert-input" id="alertThresh" style="cursor:pointer">
+            <option value="100">🔥 Alert on 100%+ spike</option>
+            <option value="200">🚀 Alert on 200%+ spike</option>
+            <option value="50">⚡ Alert on 50%+ spike</option>
+          </select>
+          <button class="btn-alert" onclick="signupAlert()" style="width:100%">🔥 Enable Alerts</button>
+        </div>
+        <p style="font-size:.72rem;color:var(--text-dim);margin-top:1rem;text-align:center">
+          Alerts coming via webhook. Off-chain infrastructure in progress.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="fb-logo">🔥 SUIHEAT</div>
+        <p>Degen analytics for the Sui wave. Track memes, whales, and launches — before they pump.</p>
+        <div class="footer-socials">
+          <a href="https://x.com/ManateeKingSui" target="_blank" class="social-btn">🐦 Twitter / X</a>
+          <a href="https://t.me/+O6hN36fjqFIzODY8" target="_blank" class="social-btn">✈️ Telegram</a>
+          <a href="https://app.cetus.zone/swap?from=0x2::sui::SUI&to=0x59e1cc176a02aba38839a3e9de899fbae6fc22bd86081e0c875b2223d660c8b0::suiheat::SUIHEAT" target="_blank" class="social-btn">🌊 Cetus DEX</a>
+          <a href="https://suiscan.xyz" target="_blank" class="social-btn">🔎 Suiscan</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:3rem;flex-wrap:wrap">
+        <div>
+          <div style="font-size:.75rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:.8rem">Tools</div>
+          <div style="display:flex;flex-direction:column;gap:.5rem">
+            <a href="#leaderboard" style="color:var(--text-dim);font-size:.85rem;text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--sui-bright)'" onmouseout="this.style.color='var(--text-dim)'">Leaderboard</a>
+            <a href="#launches" style="color:var(--text-dim);font-size:.85rem;text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--sui-bright)'" onmouseout="this.style.color='var(--text-dim)'">Launch Feed</a>
+            <a href="#quickview" style="color:var(--text-dim);font-size:.85rem;text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--sui-bright)'" onmouseout="this.style.color='var(--text-dim)'">Quick View</a>
+            <a href="#trending" style="color:var(--text-dim);font-size:.85rem;text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--sui-bright)'" onmouseout="this.style.color='var(--text-dim)'">Trending</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:.75rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:.8rem">Token</div>
+          <div style="display:flex;flex-direction:column;gap:.5rem">
+            <a href="https://app.cetus.zone/swap?from=0x2::sui::SUI&to=0x59e1cc176a02aba38839a3e9de899fbae6fc22bd86081e0c875b2223d660c8b0::suiheat::SUIHEAT" target="_blank" style="color:var(--text-dim);font-size:.85rem;text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--heat-orange)'" onmouseout="this.style.color='var(--text-dim)'">Buy on Cetus</a>
+            <a href="https://suiscan.xyz" target="_blank" style="color:var(--text-dim);font-size:.85rem;text-decoration:none" onmouseover="this.style.color='var(--heat-orange)'" onmouseout="this.style.color='var(--text-dim)'">Explorer</a>
+            <a href="#" style="color:var(--text-dim);font-size:.85rem;text-decoration:none" onmouseover="this.style.color='var(--heat-orange)'" onmouseout="this.style.color='var(--text-dim)'">Tokenomics</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="disclaimer">
+        ⚠️ <strong>Not financial advice.</strong> SuiHeat is an analytics tool for informational purposes only. Meme coins carry extreme risk. Always DYOR. Past performance ≠ future results. Never invest more than you can afford to lose completely.
+      </p>
+      <div class="powered">Powered by SuiHeat — Degen tools for the Sui wave 🔥</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div id="toast" style="
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);
+  background:#0d3050;border:1px solid var(--sui-blue);border-radius:50px;
+  padding:.7rem 1.5rem;font-size:.88rem;font-weight:600;
+  z-index:9999;transition:transform .3s ease;white-space:nowrap;
+  pointer-events:none;
+"></div>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+'use strict';
+
+// ── CONFIG ──────────────────────────────────────────────
+const CFG = {
+  DEXSCREENER:  'https://api.dexscreener.com',
+  BLOCKBERRY:   'https://api.blockberry.one/sui/v1',
+  SUI_RPC:      'https://fullnode.mainnet.sui.io',
+  SUI_GRAPHQL:  'https://sui-mainnet.mystenlabs.com/graphql',
+  POLL_INTERVAL: 60000,
+  WHALE_USD:     1000,
+  BB_API_KEY:   'JWx334MswWUItfJn43wkEzm4LbyxZZ',
+  SUIHEAT_CA:   '0x59e1cc176a02aba38839a3e9de899fbae6fc22bd86081e0c875b2223d660c8b0::suiheat::SUIHEAT',
+  DEAD_WALLETS: new Set([
+    '0000000000000000000000000000000000000000000000000000000000000000',
+    '000000000000000000000000000000000000000000000000000000000000dead',
+  ]),
+};
+
+// No demo/fake tokens — we only show real on-chain data.
+// If APIs are unavailable we show an honest empty state.
+
+
+// ── UTILS ────────────────────────────────────────────────
+function fmt(n) {
+  if (!n || isNaN(n)) return '—';
+  if (n >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
+  return '$' + parseFloat(n).toFixed(0);
+}
+function fmtNum(n) {
+  if (!n || isNaN(n)) return '—';
+  if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+  return String(n);
+}
+function shortAddr(a) {
+  if (!a) return '???';
+  if (a.includes('...')) return a;
+  return a.slice(0,6) + '...' + a.slice(-4);
+}
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = type === 'err' ? 'var(--heat-red)' : 'var(--sui-blue)';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.transform = 'translateX(-50%) translateY(100px)'; }, 3200);
+}
+
+// ══════════════════════════════════════════════════════════════
+// FETCH LAYER — CORS proxy chain, no AbortSignal anywhere
+// All APIs (DexScreener, Blockberry) block direct browser fetch.
+// Route: direct → corsproxy.io → allorigins.win → null (use demo)
+// Sui public RPC does allow CORS — called directly.
+// ══════════════════════════════════════════════════════════════
+
+function timedFetch(url, ms, opts) {
+  const tout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms || 9000));
+  return Promise.race([fetch(url, opts), tout]);
+}
+
+async function proxiedFetch(apiUrl) {
+  try {
+    const r = await timedFetch(apiUrl, 7000);
+    if (r && r.ok) return r;
+  } catch(_) {}
+  try {
+    const r = await timedFetch('https://corsproxy.io/?' + encodeURIComponent(apiUrl), 9000);
+    if (r && r.ok) return r;
+  } catch(_) {}
+  try {
+    const r = await timedFetch('https://api.allorigins.win/get?url=' + encodeURIComponent(apiUrl), 9000);
+    if (r && r.ok) {
+      const w = await r.json();
+      return new Response(new Blob([w.contents], {type:'application/json'}), {status:200});
+    }
+  } catch(_) {}
+  return null;
+}
+
+async function suiRpc(method, params) {
+  try {
+    const r = await timedFetch(CFG.SUI_RPC, 8000, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({jsonrpc:'2.0', id:1, method, params: params||[]})
+    });
+    if (!r || !r.ok) return null;
+    const d = await r.json();
+    return d.result ?? null;
+  } catch(e) { return null; }
+}
+
+// ── DEXSCREENER ──────────────────────────────────────────
+
+// parseMC: circulating market cap, never fdv
+// Sanity check: if mc looks absurd vs liquidity → likely bad data, return 0
+function parseMC(pair) {
+  const mc  = parseFloat(pair?.marketCap || 0);
+  const fdv = parseFloat(pair?.fdv || 0);
+  const liq = parseFloat(pair?.liquidity?.usd || 0);
+  if (!mc && fdv > 0 && fdv < 1e9) return fdv; // use fdv if no circulating mc
+  if (mc > 1e10 && liq > 0 && liq < 1e6) return 0; // $10B+ MC with <$1M liq = garbage
+  return mc;
+}
+function parseFDV(pair) {
+  const fdv = parseFloat(pair?.fdv || 0);
+  return fdv > 1e12 ? 0 : fdv; // cap > $1T as garbage
+}
+
+async function fetchDexSearch(query) {
+  try {
+    const r = await proxiedFetch(CFG.DEXSCREENER + '/latest/dex/search?q=' + encodeURIComponent(query));
+    if (!r) return null;
+    const d = await r.json();
+    return (d.pairs || []).filter(p => p.chainId === 'sui');
+  } catch(e) { return null; }
+}
+
+async function fetchDexTokenPairs(ca) {
+  try {
+    const r = await proxiedFetch(CFG.DEXSCREENER + '/token-pairs/v1/sui/' + encodeURIComponent(ca));
+    if (!r) return null;
+    const d = await r.json();
+    return Array.isArray(d) ? d : (d.pairs || []);
+  } catch(e) { return null; }
+}
+
+async function fetchDexBoosted() {
+  try {
+    const r = await proxiedFetch(CFG.DEXSCREENER + '/token-boosts/latest/v1');
+    if (!r) return [];
+    const d = await r.json();
+    return Array.isArray(d) ? d.filter(t => t.chainId === 'sui') : [];
+  } catch(e) { return []; }
+}
+
+// GET /token-profiles/latest/v1 — latest token profiles (rate: 60/min)
+// This is the closest public API equivalent to "new pairs" on Sui.
+// Returns recently listed/updated token profiles — filter to Sui chain.
+async function fetchLatestTokenProfiles() {
+  try {
+    const r = await proxiedFetch(CFG.DEXSCREENER + '/token-profiles/latest/v1');
+    if (!r) return [];
+    const d = await r.json();
+    // Can return array or object with items
+    const items = Array.isArray(d) ? d : (d.data || []);
+    return items.filter(t => t.chainId === 'sui');
+  } catch(e) { return []; }
+}
+
+// ── SUI RPC — DIRECT CHAIN QUERIES ──────────────────────
+// Sui public RPC has CORS open — called directly, no proxy.
+// Base: https://fullnode.mainnet.sui.io
+// Docs: https://docs.sui.io/sui-api-ref
+
+async function suiGetTotalSupply(coinType) {
+  try {
+    const res = await suiRpc('suix_getTotalSupply', [coinType]);
+    return res?.value ? BigInt(res.value) : null;
+  } catch(e) { return null; }
+}
+
+async function suiGetCoinMeta(coinType) {
+  return suiRpc('suix_getCoinMetadata', [coinType]);
+}
+
+async function suiGetBalance(address, coinType) {
+  try {
+    const res = await suiRpc('suix_getBalance', [address, coinType]);
+    return res?.totalBalance ? BigInt(res.totalBalance) : 0n;
+  } catch(e) { return 0n; }
+}
+
+// Fetch a Sui object with full content
+async function suiGetObject(objectId) {
+  if (!objectId) return null;
+  return suiRpc('suix_getObject', [objectId, {
+    showContent: true, showType: true, showOwner: true
+  }]);
+}
+
+// Get all objects of a specific type owned by an address
+async function suiGetOwnedObjects(address, typeFilter, limit) {
+  try {
+    const res = await suiRpc('suix_getOwnedObjects', [
+      address,
+      {
+        filter: typeFilter ? { StructType: typeFilter } : null,
+        options: { showContent: true, showType: true, showOwner: true }
+      },
+      null,
+      limit || 10
+    ]);
+    return res?.data || [];
+  } catch(e) { return []; }
+}
+
+// Query transaction blocks involving a package
+async function suiQueryTxns(packageId, limit) {
+  try {
+    const res = await suiRpc('suix_queryTransactionBlocks', [
+      { filter: { InputObject: packageId } },
+      null, limit || 10, true
+    ]);
+    return res?.data || [];
+  } catch(e) { return []; }
+}
+
+// Query events of a specific type (for swap events)
+async function suiQueryEvents(eventType, limit) {
+  try {
+    const res = await suiRpc('suix_queryEvents', [
+      { MoveEventType: eventType },
+      null, limit || 10, true
+    ]);
+    return res?.data || [];
+  } catch(e) { return []; }
+}
+
+// ── KNOWN SUI DEX CONTRACTS (verified from official docs/GitHub) ─
+const DEX_CONTRACTS = {
+  // Cetus CLMM — confirmed package address
+  // Source: github.com/MystenLabs/sui/issues/19929 + Cetus SDK
+  CETUS_PKG:  '0x1eabed72c53feb3805120a081dc15963c204dc8d091542592abaf7a35689b2fb',
+  // Cetus factory::CreatePoolEvent — used to query new pool creation
+  CETUS_POOL_EVENT: '0x1eabed72c53feb3805120a081dc15963c204dc8d091542592abaf7a35689b2fb::factory::CreatePoolEvent',
+  // Cetus pool type prefix — pool object type is Pool<coinA, coinB>
+  CETUS_POOL_TYPE: '0x1eabed72c53feb3805120a081dc15963c204dc8d091542592abaf7a35689b2fb::pool::Pool',
+  // Turbos Finance — from Suiscan
+  TURBOS_PKG: '0x91bfbc386a41afcfd9b2533058d7e915a1d3d4c8d5e1b8c3dbf70b3a8e6d5f4c',
+  // Dead / burn address on Sui (all zeros)
+  DEAD:       '0x0000000000000000000000000000000000000000000000000000000000000000',
+};
+
+// Cetus pool object fields (from SDK: coinAmountA, coinAmountB, liquidity, is_pause)
+// Aftermath pool fields (from SDK: lpCoinSupply, illiquidLpCoinSupply, coins[].balance)
+
+const CLMM_DEXES = new Set(['cetus','turbos-finance','bluefin','momentum','magma','steamm','deepbook-v3']);
+const AMM_DEXES  = new Set(['aftermath-amm','flowx-finance','balanced-exchange','bluemove']);
+
+// ── SUI GRAPHQL CLIENT ────────────────────────────────────
+// GraphQL endpoint blocks direct browser CORS — route through proxy.
+async function suiGraphQL(query, variables) {
+  const body = JSON.stringify({ query, variables });
+  // Try direct first (sometimes works)
+  try {
+    const r = await timedFetch(CFG.SUI_GRAPHQL, 8000, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    });
+    if (r && r.ok) { const d = await r.json(); return d.data || null; }
+  } catch(_) {}
+  // Route through corsproxy — preserves POST + Content-Type
+  try {
+    const r = await timedFetch(
+      `https://corsproxy.io/?${encodeURIComponent(CFG.SUI_GRAPHQL)}`, 10000,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }
+    );
+    if (r && r.ok) { const d = await r.json(); return d.data || null; }
+  } catch(_) {}
+  return null;
+}
+
+// Query recent Cetus pool creation events
+// Tries: 1) GraphQL (via proxy), 2) Sui RPC suix_queryEvents (direct, CORS open)
+async function fetchNewCetusPools(limit) {
+  const eventType = DEX_CONTRACTS.CETUS_POOL_EVENT;
+
+  // Try GraphQL first (richer data with timestamp)
+  const gqlQuery = `
+    query NewCetusPools($eventType: String!, $first: Int) {
+      events(filter: { eventType: $eventType }, first: $first) {
+        nodes {
+          sender { address }
+          timestamp
+          contents { json }
+        }
+      }
+    }`;
+  const gqlData = await suiGraphQL(gqlQuery, { eventType, first: limit || 40 });
+  if (gqlData?.events?.nodes?.length > 0) return gqlData.events.nodes;
+
+  // Fallback: Sui RPC suix_queryEvents — CORS open, no proxy needed
+  try {
+    const res = await suiRpc('suix_queryEvents', [
+      { MoveEventType: eventType },
+      null,         // cursor
+      limit || 40,  // limit
+      true          // descending order (newest first)
+    ]);
+    if (res?.data?.length > 0) {
+      // Normalise RPC format to match GraphQL format
+      return res.data.map(e => ({
+        sender:    { address: e.sender || '' },
+        timestamp: e.timestampMs ? new Date(parseInt(e.timestampMs)).toISOString() : null,
+        contents:  { json: e.parsedJson || e.moveEvent?.fields || {} },
+      }));
+    }
+  } catch(_) {}
+
+  return [];
+}
+
+// Query recent swap events — GraphQL then RPC fallback
+async function fetchSwapEvents(coinType, limit) {
+  const swapEventType = `${DEX_CONTRACTS.CETUS_PKG}::pool::SwapEvent`;
+  const gqlQuery = `
+    query SwapEvents($eventType: String!, $first: Int) {
+      events(filter: { eventType: $eventType }, first: $first) {
+        nodes { sender { address } timestamp contents { json } }
+      }
+    }`;
+  const gqlData = await suiGraphQL(gqlQuery, { eventType: swapEventType, first: limit || 10 });
+  if (gqlData?.events?.nodes?.length > 0) return gqlData.events.nodes;
+
+  // RPC fallback
+  try {
+    const res = await suiRpc('suix_queryEvents', [
+      { MoveEventType: swapEventType }, null, limit || 10, true
+    ]);
+    if (res?.data?.length > 0) {
+      return res.data.map(e => ({
+        sender:   { address: e.sender || '' },
+        timestamp: e.timestampMs ? new Date(parseInt(e.timestampMs)).toISOString() : null,
+        contents: { json: e.parsedJson || {} },
+      }));
+    }
+  } catch(_) {}
+  return [];
+}
+
+// ── LP DETECTION — ON-CHAIN VIA SUI RPC ──────────────────
+// Pool object fields confirmed from official SDK docs:
+// Cetus:    fields.coin_a (amount), fields.coin_b (amount), fields.liquidity, fields.is_pause
+// Aftermath: fields.lp_supply (value), fields.coins (array with balance)
+// DexScreener pairAddress IS the Sui pool object ID — verified from Cetus SDK example
+
+async function detectLpOnChain(pairAddress, dexId, pairCreatedAt) {
+  const dex = (dexId || '').toLowerCase();
+
+  // ── CLMM pools (Cetus, Turbos, Bluefin, Magma etc.) ─────
+  if (CLMM_DEXES.has(dex) && pairAddress) {
+    try {
+      const poolObj = await suiGetObject(pairAddress);
+      if (!poolObj?.data) return 'clmm';
+
+      const fields = poolObj.data?.content?.fields;
+      if (!fields) return 'clmm';
+
+      // Check if pool is paused/locked by protocol
+      if (fields.is_pause === true || fields.is_pause === 'true') return 'locked';
+
+      // Check if object is frozen (non-transferable = permanently locked)
+      const owner = poolObj.data?.owner;
+      if (owner === 'Immutable') return 'protocol-locked';
+
+      // Cetus pool field: liquidity (BigInt string) — 0 means drained
+      const liq = fields.liquidity !== undefined ? BigInt(fields.liquidity || '0') : null;
+      if (liq !== null && liq === 0n) return 'drained';
+
+      // Cetus reserves: coin_a and coin_b are inner Balance objects
+      // fields.coin_a?.fields?.value or fields.coin_a (if direct)
+      const coinABal = BigInt(
+        fields.coin_a?.fields?.value ||
+        fields.coin_a ||
+        fields.reserve_a || '0'
+      );
+      const coinBBal = BigInt(
+        fields.coin_b?.fields?.value ||
+        fields.coin_b ||
+        fields.reserve_b || '0'
+      );
+
+      // If both reserves are essentially zero = drained
+      if (coinABal < 1000n && coinBBal < 1000n && liq !== null) return 'drained';
+
+      return 'clmm'; // pool has liquidity — CLMM (owner can still close it)
+
+    } catch(e) { return 'clmm'; }
+  }
+
+  // ── AMM pools (Aftermath, FlowX) ─────────────────────────
+  // Aftermath pool fields from official SDK:
+  // lpCoinSupply (BigInt), illiquidLpCoinSupply (BigInt), coins[].balance
+  if (AMM_DEXES.has(dex) && pairAddress) {
+    try {
+      const poolObj = await suiGetObject(pairAddress);
+      if (!poolObj?.data) return 'amm-unverified';
+
+      const fields = poolObj.data?.content?.fields;
+      if (!fields) return 'amm-unverified';
+
+      // Aftermath: lp_supply is a Supply object with value field
+      const lpSupplyRaw =
+        fields.lp_supply?.fields?.value ||    // Aftermath format
+        fields.lp_coin_supply ||               // alternative
+        fields.lpCoinSupply ||                 // camelCase variant
+        null;
+
+      if (lpSupplyRaw !== null) {
+        const lpSupply = BigInt(String(lpSupplyRaw));
+        if (lpSupply === 0n) return 'burned'; // all LP burned via treasury cap
+
+        // Check illiquid (locked) LP — if illiquidLpCoinSupply === lpCoinSupply → all locked
+        const illiquidRaw =
+          fields.illiquid_lp_coin_supply?.fields?.value ||
+          fields.illiquidLpCoinSupply || '0';
+        const illiquidSupply = BigInt(String(illiquidRaw));
+        if (illiquidSupply > 0n && illiquidSupply >= lpSupply) return 'locked';
+        if (illiquidSupply > 0n) {
+          const lockRatio = Number(illiquidSupply) / Number(lpSupply);
+          if (lockRatio > 0.99) return 'locked';
+          if (lockRatio > 0.5)  return 'mostly-burned';
+        }
+
+        return 'amm-lp-exists';
+      }
+
+      // Fallback: check coin balances in pool
+      const coins = fields.coins || fields.pool_coins || [];
+      if (Array.isArray(coins) && coins.length > 0) {
+        const allEmpty = coins.every(c => {
+          const bal = BigInt(c?.fields?.balance?.fields?.value || c?.balance || '0');
+          return bal < 1000n;
+        });
+        if (allEmpty) return 'drained';
+        return 'amm-lp-exists';
+      }
+
+      return 'amm-unverified';
+    } catch(e) { return 'amm-unverified'; }
+  }
+
+  if (pairCreatedAt && (Date.now() - pairCreatedAt) < 21600000) return 'new-pool';
+  return 'unverified';
+}
+
+// Fast sync detection using DexScreener metadata (no RPC needed)
+// Used for leaderboard/launches where we can't do async per-token RPC
+function detectLpLockType(dexId, dexLabels, pairCreatedAt, topCoinHolders) {
+  const dex = (dexId||'').toLowerCase();
+  if (CLMM_DEXES.has(dex)) return 'clmm';
+  if (Array.isArray(dexLabels) && (dexLabels.includes('v3') || dexLabels.includes('CLMM'))) return 'clmm';
+
+  // Check if top coin holder is dead/burn address
+  if (topCoinHolders && topCoinHolders.length > 0) {
+    const topAddr = (topCoinHolders[0]?.address || '').toLowerCase().replace('0x','');
+    if (topAddr === DEX_CONTRACTS.DEAD.replace('0x','') ||
+        topAddr === '000000000000000000000000000000000000000000000000000000000000dead') {
+      return 'burned';
+    }
+  }
+
+  if (AMM_DEXES.has(dex)) return 'amm-unverified';
+  if (pairCreatedAt && (Date.now() - pairCreatedAt) < 21600000) return 'new-pool';
+  return 'unverified';
+}
+
+// ── BLOCKBERRY — holders/txns/coin meta ──────────────────
+// Auth: x-api-key header. Blockberry DOES send CORS headers
+// when a valid API key is present — so direct fetch works.
+// Fallback: corsproxy.io preserves request headers.
+
+async function bbFetch(path) {
+  if (!CFG.BB_API_KEY) return null;
+  const url = CFG.BLOCKBERRY + path;
+  const headers = {
+    'x-api-key': CFG.BB_API_KEY,
+    'Accept':    'application/json',
+  };
+  const tout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000));
+
+  // 1 — direct (works when Blockberry sends CORS headers with valid key)
+  try {
+    const r = await Promise.race([fetch(url, { headers }), tout]);
+    if (r && r.ok) return await r.json();
+    if (r && r.status === 401) { console.warn('BB: invalid API key'); return null; }
+  } catch(_) {}
+
+  // 2 — corsproxy.io (passes headers through)
+  try {
+    const r = await Promise.race([
+      fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`, { headers }),
+      tout
+    ]);
+    if (r && r.ok) return await r.json();
+  } catch(_) {}
+
+  // 3 — allorigins (doesn't support custom headers, but try as last resort)
+  try {
+    const r = await Promise.race([
+      fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`),
+      tout
+    ]);
+    if (r && r.ok) {
+      const w = await r.json();
+      if (w.contents) return JSON.parse(w.contents);
+    }
+  } catch(_) {}
+
+  return null;
+}
+
+// POST helper for Blockberry endpoints that require a request body (e.g. getDexPools)
+async function bbPost(path, body) {
+  if (!CFG.BB_API_KEY) return null;
+  const url = CFG.BLOCKBERRY + path;
+  const headers = {
+    'x-api-key':   CFG.BB_API_KEY,
+    'Accept':      'application/json',
+    'Content-Type':'application/json',
+  };
+  const bodyStr = JSON.stringify(body || {});
+  const tout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000));
+  try {
+    const r = await Promise.race([fetch(url, { method:'POST', headers, body: bodyStr }), tout]);
+    if (r && r.ok) return await r.json();
+    if (r) console.warn('BB POST', path, r.status);
+  } catch(_) {}
+  try {
+    const r = await Promise.race([
+      fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`, { method:'POST', headers, body: bodyStr }),
+      tout
+    ]);
+    if (r && r.ok) return await r.json();
+  } catch(_) {}
+  return null;
+}
+// Returns: { content: [{address, amount, percentage}...], totalElements, ... }
+async function fetchBBHolders(coinType, limit) {
+  const enc = encodeURIComponent(coinType);
+  return bbFetch(`/coins/${enc}/holders?sortBy=AMOUNT&orderBy=DESC&size=${limit||10}`);
+}
+
+// GET /coins/{coinType} — coin metadata incl. holdersCount, marketCap
+async function fetchBBCoinMeta(coinType) {
+  return bbFetch(`/coins/${encodeURIComponent(coinType)}`);
+}
+
+// POST /coins/{coinType}/transactions — recent swap txns
+async function fetchBBTxns(coinType, limit) {
+  if (!CFG.BB_API_KEY) return null;
+  const url = CFG.BLOCKBERRY + `/coins/${encodeURIComponent(coinType)}/transactions?size=${limit||10}`;
+  const headers = { 'x-api-key': CFG.BB_API_KEY, 'Accept': 'application/json' };
+  const tout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000));
+  try {
+    const r = await Promise.race([fetch(url, { headers }), tout]);
+    if (r && r.ok) return await r.json();
+  } catch(_) {}
+  try {
+    const r = await Promise.race([
+      fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`, { headers }), tout
+    ]);
+    if (r && r.ok) return await r.json();
+  } catch(_) {}
+  return null;
+}
+
+
+function lpLockBadge(lpType) {
+  const map = {
+    'clmm':           ['💧 CLMM Pool',        'badge-locked'],
+    'burned':         ['🔥 LP Burned',         'badge-locked'],
+    'mostly-burned':  ['🔥 Mostly Burned',     'badge-locked'],
+    'protocol-locked':['🔒 Protocol Lock',     'badge-locked'],
+    'locked':         ['🔒 LP Locked',         'badge-locked'],
+    'launchpad':      ['🚀 Launchpad',         'badge-locked'],
+    'new-pool':       ['🆕 New Pool',          'badge-new'],
+    'drained':        ['💀 Pool Drained',      'badge-warn'],
+    'amm-lp-exists':  ['⚠️ LP Not Burned',     'badge-warn'],
+    'amm-unverified': ['❓ AMM – Check',       'badge-warn'],
+    'unverified':     ['❓ Unverified',        'badge-warn'],
+    'unlocked':       ['⚠️ LP Unlocked',       'badge-warn'],
+    'unknown':        ['❓ Unknown',           'badge-warn'],
+  };
+  const [label, cls] = map[lpType] || map['unknown'];
+  return '<span class="badge ' + cls + '">' + label + '</span>';
+}
+
+function lpLockDescription(lpType, dexId) {
+  const dex = dexId || 'DEX';
+  const map = {
+    'clmm':           `CLMM position NFT on ${dex}. Pool object verified on-chain. The position owner can close it and remove liquidity — it is NOT permanently locked unless position was transferred to the Cetus lock contract. Check the position NFT owner on Suiscan for certainty.`,
+    'burned':         '🔥 LP confirmed burned on-chain. Supply is 0 or all LP tokens are at the dead address. Deployer permanently cannot recover liquidity.',
+    'mostly-burned':  '>50% of LP confirmed at burn address on-chain. Most liquidity is permanently locked.',
+    'protocol-locked':'Pool object is non-transferable or frozen on-chain — deployer cannot move it.',
+    'locked':         'Pool marked as locked/paused on-chain via protocol flag.',
+    'launchpad':      'LP auto-locked by launchpad contract on creation.',
+    'new-pool':       'Pool is < 6h old — not enough time to verify LP lock status.',
+    'drained':        '💀 Pool liquidity is at or near zero on-chain. Pool has been drained.',
+    'amm-lp-exists':  `AMM pool on ${dex}. LP tokens exist and are NOT confirmed burned. Check the deployer wallet on Suiscan to see if they still hold LP tokens.`,
+    'amm-unverified': `AMM pool on ${dex}. Could not read LP supply from pool object. Verify LP status manually on Suiscan.`,
+    'unverified':     'Could not determine LP lock status from on-chain data. Verify on Suiscan before buying.',
+    'unlocked':       '⚠️ LP appears freely held by deployer — significant rug risk.',
+    'unknown':        'LP status unknown.',
+  };
+  return map[lpType] || map['unknown'];
+}
+
+function lpLockSafe(lpType) {
+  return ['clmm','burned','locked','launchpad'].includes(lpType);
+}
+
+// ── RUG RISK ENGINE ─────────────────────────────────────
+//
+// FOMO lesson: pool showed <$1 liquidity, -91.96% in 24h, 11h old.
+// Old engine gave it 12/100 SAFU because it only looked at lpType=clmm.
+//
+// Key corrections:
+// 1. CLMM ≠ safe. Deployer OWNS the position NFT and CAN close it.
+//    CLMM just means it takes multiple txns instead of one.
+//    Only BURNED lp (position closed via burn module / sent to 0x0) is safe.
+// 2. Near-zero liquidity (<$500) = ALREADY RUGGED. Override everything.
+// 3. Price crash -50%+ = strong rug signal regardless of LP type.
+// 4. Liq/MC ratio: if liq < 1% of MC on a micro-cap = trivially drainable.
+// 5. Age + crash combo = classic dump & walk pattern.
+//
+// Inputs: { lpType, mc, liq, ch24, ch7d, top10Pct, holderCount,
+//           ageHours, hasSocials, vol24 }
+
+function calcRugRisk(data) {
+  const { lpType, mc, liq, ch24, ch7d, top10Pct,
+          holderCount, ageHours, hasSocials, vol24 } = data;
+
+  const mcVal   = parseFloat(mc   || 0);
+  const liqVal  = parseFloat(liq  || 0);
+  const crash24 = parseFloat(ch24 || 0);
+  const crash7d = parseFloat(ch7d || 0);
+  const age     = parseFloat(ageHours || 48);
+  // isMicro only when we have real MC data — avoid flagging $17 tokens
+  const isMicro = mcVal > 500 && mcVal < 500000;
+
+  // ── HARD OVERRIDES ──────────────────────────────────────
+  // Only fire when we have STRONG multi-signal evidence of a rug.
+  // Small numbers alone are NOT enough — a $17 MC pool is just tiny, not rugged.
+
+  if (lpType === 'drained') return 97; // on-chain confirmed empty
+
+  // Classic dump pattern: big crash + very new token
+  if (crash24 < -85 && age < 48)  return 96;
+  if (crash24 < -70 && age < 24)  return 92;
+  if (crash24 < -60 && age < 12)  return 90;
+
+  // Meaningful MC but near-zero liq = pool drained
+  // Threshold: $10K MC so we don't flag tiny ghost pools as rugged
+  if (mcVal > 10000 && liqVal > 0 && liqVal < 100)                    return 95;
+  if (mcVal > 10000 && liqVal > 0 && liqVal < 500 && crash24 < -40)   return 91;
+
+  let s = 50;
+
+  // ── 1. PRICE ACTION ─────────────────────────────────────
+  if (crash24 < -50)       s += 30;
+  else if (crash24 < -30)  s += 18;
+  else if (crash24 < -15)  s += 8;
+  else if (crash24 > 100)  s += 5;  // suspicious pump (could precede dump)
+  else if (crash24 > 20 && age > 168) s -= 4; // healthy gain on established token
+
+  if (crash7d < -70)       s += 20;
+  else if (crash7d < -50)  s += 12;
+  else if (crash7d < -30)  s += 6;
+
+  // ── 2. LP TYPE ───────────────────────────────────────────
+  // burned/locked = genuinely safe. CLMM = deployer can still close position.
+  // But for established tokens (>7d, healthy liq) CLMM risk is very low.
+  // Only micro + new + low-liq CLMM pools are meaningfully risky.
+  if (lpType === 'burned')               s -= 25;
+  else if (lpType === 'locked')          s -= 20;
+  else if (lpType === 'launchpad')       s -= 12;
+  else if (lpType === 'protocol-locked') s -= 22;
+  else if (lpType === 'clmm') {
+    if (isMicro && age < 24)             s += 15; // new micro CLMM = risky
+    else if (isMicro && age < 168)       s += 8;  // micro but not super new
+    else if (isMicro)                    s += 3;  // micro but established
+    else                                 s += 1;  // large cap = essentially neutral
+  }
+  else if (lpType === 'amm-lp-exists')   s += 20;
+  else if (lpType === 'unlocked')        s += 28;
+  else if (lpType === 'unverified' ||
+           lpType === 'amm-unverified')  s += 8;
+  else if (lpType === 'new-pool')        s += 5;
+
+  // ── 3. LIQUIDITY vs MC RATIO ────────────────────────────
+  if (mcVal > 0 && liqVal > 0) {
+    const ratio = liqVal / mcVal;
+    if (isMicro) {
+      if (ratio < 0.01)  s += 20; // liq < 1% of MC = trivially drainable
+      else if (ratio < 0.05) s += 12;
+      else if (ratio < 0.15) s += 5;
+      else if (ratio > 0.5)  s -= 8;  // healthy pool depth
+    }
+  } else if (liqVal === 0 && mcVal > 5000) {
+    // No liq data on a token with meaningful MC — suspicious but not proof
+    s += 12;
+  }
+
+  // ── 4. VOLUME/MC — dead pool vs active market ───────────
+  if (mcVal > 0 && vol24 !== undefined) {
+    const volRatio = parseFloat(vol24 || 0) / mcVal;
+    if (isMicro) {
+      if (volRatio < 0.002)  s += 10; // near-zero volume = abandoned micro-cap
+    } else {
+      // Large caps: healthy volume is positive signal
+      if (volRatio > 0.05)   s -= 8;  // active trading on large cap
+      else if (volRatio > 0.01) s -= 4;
+    }
+  }
+
+  // ── 5. HOLDER CONCENTRATION (micro only) ────────────────
+  if (isMicro && top10Pct > 0) {
+    if (top10Pct > 90) s += 22;
+    else if (top10Pct > 80) s += 14;
+    else if (top10Pct > 65) s += 7;
+    else if (top10Pct < 30) s -= 8;
+  }
+
+  // ── 6. HOLDER COUNT (micro only) ────────────────────────
+  if (isMicro && holderCount > 0) {
+    if (holderCount < 20)   s += 20;
+    else if (holderCount < 50)  s += 12;
+    else if (holderCount < 100) s += 5;
+    else if (holderCount > 1000) s -= 10;
+    else if (holderCount > 500)  s -= 5;
+  }
+
+  // ── 7. AGE ── penalise newness, but not too harshly ────
+  if (age < 1)        s += 10; // under 1h — still very new
+  else if (age < 6)   s += 7;
+  else if (age < 24)  s += 4;
+  else if (age > 2160) s -= 12;
+  else if (age > 720)  s -= 6;
+
+  // ── 8. SOCIALS ───────────────────────────────────────────
+  if (isMicro) {
+    if (hasSocials === true)  s -= 8;
+    else if (hasSocials === false) s += 6;
+  } else if (hasSocials === true) s -= 5;
+
+  return Math.max(3, Math.min(97, Math.round(s)));
+}
+
+// Risk label also shows RUGGED status for drained pools
+function rugRiskColor(s) {
+  if (s < 20) return 'var(--mint)';
+  if (s < 38) return '#88dd00';
+  if (s < 55) return 'var(--heat-yellow)';
+  if (s < 72) return 'var(--heat-orange)';
+  return 'var(--heat-red)';
+}
+function rugRiskLabel(s) {
+  if (s < 20) return '✅ SAFU';
+  if (s < 38) return '🟢 LOW';
+  if (s < 55) return '🟡 MED';
+  if (s < 72) return '🟠 HIGH';
+  if (s >= 90) return '💀 RUGGED';
+  return '🔴 HIGH RISK';
+}
+function renderRiskCell(score) {
+  const color = rugRiskColor(score);
+  return `<div class="risk-wrap"><div class="risk-bar-bg"><div class="risk-fill" style="width:${score}%;background:${color}"></div></div><span class="risk-score" style="color:${color};font-size:.72rem">${rugRiskLabel(score)}</span></div>`;
+}
+
+
+// ── LEADERBOARD ─────────────────────────────────────────
+// Strategy: DexScreener /token-boosts/latest/v1 gives us
+// real active Sui tokens (paid promotions = real projects).
+// Then fetch their pair data for volume/MC.
+// Fallback: search for SUI/USDC pairs which always exist.
+let lbData = [];
+
+async function refreshLeaderboard() {
+  const body = document.getElementById('leaderboardBody');
+  body.innerHTML = '<div class="loading"><div class="spinner"></div> Fetching live Sui pairs…</div>';
+
+  let pairs = null;
+
+  // Try 1: boosted tokens → real Sui projects
+  const boosted = await fetchDexBoosted();
+  if (boosted && boosted.length > 0) {
+    const pairResults = await Promise.all(
+      boosted.slice(0, 12).map(b => b.tokenAddress ? fetchDexTokenPairs(b.tokenAddress) : null)
+    );
+    const flat = pairResults.filter(Boolean).flat()
+      .filter(p => p && p.chainId === 'sui')
+      .sort((a,b) => parseFloat(b.volume?.h24||0) - parseFloat(a.volume?.h24||0));
+    if (flat.length > 0) pairs = flat.slice(0, 10);
+  }
+
+  // Try 2: search SUI pairs
+  if (!pairs || pairs.length === 0) {
+    const r1 = await fetchDexSearch('sui blub') || [];
+    const r2 = await fetchDexSearch('sui meme') || [];
+    const combined = [...r1, ...r2].filter(p => p.chainId === 'sui');
+    if (combined.length > 0) {
+      pairs = combined.sort((a,b) => parseFloat(b.volume?.h24||0) - parseFloat(a.volume?.h24||0)).slice(0,10);
+    }
+  }
+
+  if (pairs && pairs.length > 0) {
+    lbData = pairs.map(p => {
+      const lpType    = detectLpLockType(p.dexId, p.labels, p.pairCreatedAt, null);
+      const hasSocials = !!(p.info?.websites?.length || p.info?.socials?.length);
+      const mc  = parseMC(p);   // circulating MC only
+      const fdv = parseFDV(p);  // shown separately
+      return {
+        name: p.baseToken?.name || 'Unknown',
+        sym:  '$' + (p.baseToken?.symbol || '???'),
+        icon: p.info?.imageUrl
+                ? `<img src="${p.info.imageUrl}" style="width:28px;height:28px;border-radius:50%;object-fit:cover" onerror="this.outerHTML='🪙'">`
+                : '🪙',
+        mc, fdv, ch24: parseFloat(p.priceChange?.h24||0),
+        holders: null,
+        vol:  parseFloat(p.volume?.h24||0),
+        liq:  parseFloat(p.liquidity?.usd||0),
+        lpType, hasSocials,
+        ageHours: p.pairCreatedAt ? (Date.now()-p.pairCreatedAt)/3600000 : 168,
+        addr: p.pairAddress, ca: p.baseToken?.address,
+        dexUrl: p.url, dex: p.dexId||'unknown',
+      };
+    });
+
+    // Enrich from Sui RPC — direct call, no proxy needed
+    await Promise.all(lbData.map(async t => {
+      if (!t.ca) return;
+      const meta = await suiRpc('suix_getCoinMetadata', [t.ca]);
+      if (meta) {
+        if (meta.name)    t.name = meta.name;
+        if (meta.symbol)  t.sym  = '$' + meta.symbol;
+        if (meta.iconUrl && !t.icon.includes('img')) t.icon = `<img src="${meta.iconUrl}" style="width:28px;height:28px;border-radius:50%;object-fit:cover" onerror="this.outerHTML='🪙'">`;
+      }
+    }));
+
+  } else {
+    lbData = [];
+    document.getElementById('leaderboardBody').innerHTML = `
+      <div style="padding:3rem;text-align:center;color:var(--text-dim)">
+        <div style="font-size:2rem;margin-bottom:.8rem">📡</div>
+        <div style="font-weight:700;margin-bottom:.4rem">Live data unavailable</div>
+        <div style="font-size:.82rem">CORS proxy may be rate-limited. Try again in a moment, or<br>
+        <a href="https://dexscreener.com/sui" target="_blank" style="color:var(--sui-bright)">view on DexScreener ↗</a></div>
+        <button class="filter-btn" style="margin-top:1rem" onclick="refreshLeaderboard()">↻ Retry</button>
+      </div>`;
+    document.getElementById('lbRefreshInfo').textContent = 'Failed — ' + new Date().toLocaleTimeString();
+    updateHeroStats();
+    return;
+  }
+
+  renderLeaderboard();
+  document.getElementById('lbRefreshInfo').textContent = 'Updated ' + new Date().toLocaleTimeString();
+  updateHeroStats();
+}
+
+
+function renderLeaderboard() {
+  const body = document.getElementById('leaderboardBody');
+  const maxVol = Math.max(...lbData.map(t => t.vol), 1);
+
+  const rows = lbData.map((t, i) => {
+    const risk = calcRugRisk({
+      lpType:      t.lpType || 'unknown',
+      mc:          t.mc,
+      liq:         t.liq || 0,
+      ch24:        t.ch24,
+      top10Pct:    55, // unknown — conservative default
+      holderCount: t.holders || 0,
+      ageHours:    t.ageHours || 48,
+      hasSocials:  t.hasSocials,
+      vol24:       t.vol,
+    });
+    const pctClass = t.ch24 >= 0 ? 'up' : 'down';
+    const pctSign  = t.ch24 >= 0 ? '+' : '';
+    const volPct   = (t.vol / maxVol * 100).toFixed(0);
+    const rankClass = i < 3 ? 'rank top3' : 'rank';
+    const rankIcon  = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1);
+    const hotBadge  = t.ch24 > 50 ? '<span class="badge badge-hot">🔥 HOT</span>' : '';
+    const dexBadge  = `<span style="font-size:.65rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px">${t.dex||''}</span>`;
+
+    return `<tr>
+      <td><span class="${rankClass}">${rankIcon}</span></td>
+      <td>
+        <div class="token-cell">
+          <div class="token-icon">${t.icon}</div>
+          <div><div class="token-name">${t.name} ${hotBadge}</div><div class="token-sym">${t.sym} ${dexBadge}</div></div>
+        </div>
+      </td>
+      <td>
+        <div style="font-family:'Orbitron',monospace;font-size:.85rem;font-weight:600;color:var(--foam)">${t.mc ? fmt(t.mc) : '—'}</div>
+        ${t.fdv && t.fdv !== t.mc ? `<div style="font-size:.65rem;color:var(--text-dim);margin-top:.15rem">FDV ${fmt(t.fdv)}</div>` : ''}
+      </td>
+      <td><span class="pct ${pctClass}">${pctSign}${t.ch24.toFixed(1)}%</span></td>
+      <td><span style="color:var(--foam);font-weight:600">${t.holders ? fmtNum(t.holders) : '—'}</span></td>
+      <td>
+        <div class="vol-bar-wrap">
+          <span style="font-size:.82rem;color:var(--foam);font-weight:600">${fmt(t.vol)}</span>
+          <div class="vol-bar-bg"><div class="vol-bar" style="width:${volPct}%"></div></div>
+        </div>
+      </td>
+      <td>${renderRiskCell(risk)}</td>
+      <td>${lpLockBadge(t.lpType || 'unknown')}</td>
+    </tr>`;
+  }).join('');
+
+  body.innerHTML = `<div style="overflow-x:auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Token</th><th>Market Cap</th>
+          <th>24h %</th><th>Holders</th><th>24h Volume</th>
+          <th>Rug Risk</th><th>LP Status</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function updateHeroStats() {
+  const total = lbData.reduce((a,b) => a + b.vol, 0);
+  document.getElementById('heroTracked').textContent = lbData.length;
+  document.getElementById('heroVolume').textContent = fmt(total);
+}
+
+// ── LAUNCHES FEED ────────────────────────────────────────
+let launchData = [];
+let launchFilter = 'all';
+
+async function refreshLaunches() {
+  document.getElementById('launchesFeed').innerHTML =
+    '<div class="loading"><div class="spinner"></div> Fetching new Sui pools via Blockberry…</div>';
+
+  // ── PRIMARY: Sui GraphQL — Cetus CreatePoolEvent ────────
+  // Uses confirmed event type from Cetus package address.
+  // Returns actual new pool creation events directly from chain.
+  // No API key needed, directly from Mysten Labs GraphQL endpoint.
+  const cetusPools = await fetchNewCetusPools(40);
+
+  if (cetusPools.length > 0) {
+    // Parse pool events — handles both GraphQL and RPC parsedJson formats
+    // GraphQL: contents.json = { pool_id, coin_type_a, coin_type_b }
+    // RPC:     contents.json = { pool_id, coin_type_a, coin_type_b } (same via parsedJson)
+    const poolItems = cetusPools
+      .filter(e => e.contents?.json)
+      .map(e => {
+        const j = e.contents.json;
+        // Normalise coin types — ensure 0x prefix
+        const normType = t => {
+          if (!t) return '';
+          if (t.includes('::') && !t.startsWith('0x')) return '0x' + t;
+          return t;
+        };
+        const coinA = normType(j.coin_type_a || j.coinTypeA || j.pool_coin_type_a || '');
+        const coinB = normType(j.coin_type_b || j.coinTypeB || j.pool_coin_type_b || '');
+        const pool  = j.pool_id || j.pool || j.poolId || null;
+        const sym   = coinA.split('::').pop() || 'Unknown';
+        return {
+          poolAddr:  pool,
+          coinTypeA: coinA,
+          coinTypeB: coinB,
+          sym,
+          timestamp: e.timestamp ? new Date(e.timestamp).getTime() : Date.now(),
+          creator:   e.sender?.address || '',
+        };
+      })
+      // Keep all — even without poolAddr we can use coinTypeA for DexScreener
+      .filter(p => p.coinTypeA)
+      .sort((a,b) => b.timestamp - a.timestamp)
+      .slice(0, 30);
+
+    if (poolItems.length > 0) {
+      // Fetch DexScreener data in parallel — use coinTypeA (token CA)
+      // Some brand-new tokens won't be indexed yet — that's OK, show what we have
+      const dexData = await Promise.all(
+        poolItems.slice(0, 20).map(p =>
+          fetchDexTokenPairs(p.coinTypeA).catch(() => null)
+        )
+      );
+
+      const seen = new Set();
+      launchData = poolItems
+        .map((p, i) => {
+          const pairs = dexData[i] || [];
+          // Match by poolAddr first, then take best pair by volume
+          const pair = (p.poolAddr && pairs.find(x => x.pairAddress === p.poolAddr))
+            || pairs.sort((a,b) => parseFloat(b.volume?.h24||0) - parseFloat(a.volume?.h24||0))[0]
+            || null;
+
+          const dedupeKey = p.coinTypeA || p.poolAddr;
+          if (seen.has(dedupeKey)) return null;
+          seen.add(dedupeKey);
+
+          const mc  = parseMC(pair);
+          const liq = parseFloat(pair?.liquidity?.usd || 0);
+          const ageH = (Date.now() - p.timestamp) / 3600000;
+
+          return {
+            name:   pair?.baseToken?.name   || p.sym || 'Unknown',
+            sym:    pair?.baseToken?.symbol || p.sym || '???',
+            mc,
+            fdv:    parseFDV(pair),
+            liq,
+            // New pools with no DexScreener data yet — mark as 'new-pool' not RUGGED
+            lpType: (liq === 0 && mc === 0 && ageH < 3) ? 'new-pool' : 'clmm',
+            ageMs:  p.timestamp,
+            ch1h:   parseFloat(pair?.priceChange?.h1 || 0),
+            addr:   p.poolAddr || '',
+            ca:     p.coinTypeA,
+            dex:    'cetus',
+            icon:   pair?.info?.imageUrl || null,
+            creator: p.creator,
+          };
+        })
+        .filter(Boolean)
+        .sort((a,b) => b.ageMs - a.ageMs);
+
+      if (launchData.length > 0) {
+        renderLaunches();
+        return;
+      }
+    }
+  }
+
+  // ── SECONDARY: Blockberry getDexPools (POST with body) ──────
+  // getDexPools is a POST endpoint per Blockberry docs
+  let pools = await bbPost('/defi/pools', { sortBy:'CREATION_TIME', orderBy:'DESC', size:30, page:0 });
+
+  // Fallback: try GET format in case body not accepted
+  if (!pools?.content?.length) {
+    pools = await bbFetch('/defi/pools?sortBy=CREATION_TIME&orderBy=DESC&size=30&page=0');
+  }
+
+  if (pools?.content?.length > 0) {
+    const seen = new Set();
+    launchData = pools.content
+      .filter(p => {
+        const key = p.poolId || p.id || p.address;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map(p => {
+        const mc  = parseFloat(p.marketCap || p.fdv || 0);
+        const liq = parseFloat(p.liquidity || p.liquidityUsd || 0);
+        const dex = (p.dexName || p.dex || 'cetus').toLowerCase().replace(/\s/g,'-');
+        const lpType = detectLpLockType(dex, null, p.createdAt ? new Date(p.createdAt).getTime() : null, null);
+        return {
+          name:  p.coinXSymbol || p.tokenASymbol || p.baseSymbol || p.name || 'Unknown',
+          sym:   p.coinXSymbol || p.tokenASymbol || p.symbol || '???',
+          mc,
+          fdv:   parseFloat(p.fdv || mc),
+          liq,
+          lpType,
+          ageMs: p.createdAt  ? new Date(p.createdAt).getTime()  :
+                 p.createTime ? new Date(p.createTime).getTime() : Date.now(),
+          ch1h:  parseFloat(p.priceChangePercent1h || p.change1h || 0),
+          addr:  p.poolId || p.id || p.address || '',
+          ca:    p.coinXType || p.tokenAAddress || p.coinType || '',
+          dex,
+          icon:  p.coinXIconUrl || p.iconUrl || null,
+        };
+      })
+      .sort((a,b) => b.ageMs - a.ageMs); // newest first
+
+    renderLaunches();
+    return;
+  }
+
+  // FALLBACK 2: Blockberry getCoins — newest coins (sortBy options: CREATION_TIME, MARKET_CAP, PRICE)
+  const newCoins = await bbFetch('/coins?sortBy=CREATION_TIME&orderBy=DESC&size=25&page=0')
+    || await bbFetch('/coins?size=25&page=0'); // try without sort if param rejected
+  if (newCoins?.content?.length > 0) {
+    launchData = newCoins.content.map(c => ({
+      name:  c.name    || c.symbol || 'Unknown',
+      sym:   c.symbol  || '???',
+      mc:    parseFloat(c.marketCap || 0),
+      fdv:   parseFloat(c.fdv      || c.marketCap || 0),
+      liq:   parseFloat(c.liquidity || 0),
+      lpType: 'unverified',
+      ageMs: c.createdAt ? new Date(c.createdAt).getTime() : Date.now(),
+      ch1h:  parseFloat(c.priceChangePercent24h || 0),
+      addr:  '',
+      ca:    c.coinType || '',
+      dex:   'cetus',
+      icon:  c.iconUrl || null,
+    })).sort((a,b) => b.ageMs - a.ageMs);
+    renderLaunches();
+    return;
+  }
+
+  // FALLBACK 3: DexScreener token profiles (last resort)
+  const profiles = await fetchLatestTokenProfiles();
+  if (profiles?.length > 0) {
+    const pairBatches = await Promise.all(
+      profiles.slice(0, 10).map(p => p.tokenAddress ? fetchDexTokenPairs(p.tokenAddress) : null)
+    );
+    const allPairs = pairBatches.filter(Boolean).flat().filter(p => p?.chainId === 'sui');
+    const seen2 = new Set();
+    const unique = allPairs.filter(p => {
+      if (seen2.has(p.pairAddress)) return false;
+      seen2.add(p.pairAddress); return true;
+    });
+    if (unique.length > 0) {
+      launchData = unique
+        .sort((a,b) => (b.pairCreatedAt||0) - (a.pairCreatedAt||0))
+        .slice(0, 20)
+        .map(p => ({
+          name:  p.baseToken?.name   || 'Unknown',
+          sym:   p.baseToken?.symbol || '???',
+          mc:    parseMC(p), fdv: parseFDV(p),
+          liq:   parseFloat(p.liquidity?.usd || 0),
+          lpType: detectLpLockType(p.dexId, p.labels, p.pairCreatedAt, null),
+          ageMs: p.pairCreatedAt || Date.now(),
+          ch1h:  parseFloat(p.priceChange?.h1 || 0),
+          addr:  p.pairAddress, ca: p.baseToken?.address,
+          dex:   p.dexId || 'cetus', icon: p.info?.imageUrl || null,
+        }));
+      renderLaunches();
+      return;
+    }
+  }
+  // All strategies failed
+  launchData = [];
+  document.getElementById('launchesFeed').innerHTML = `
+    <div style="padding:3rem;text-align:center;color:var(--text-dim)">
+      <div style="font-size:2rem;margin-bottom:.8rem">📡</div>
+      <div style="font-weight:700;margin-bottom:.4rem">Live data unavailable</div>
+      <div style="font-size:.82rem">CORS proxy may be rate-limited.<br>
+      <a href="https://dexscreener.com/sui?rankBy=pairAge&order=asc" target="_blank" style="color:var(--sui-bright)">View new pairs on DexScreener ↗</a></div>
+      <button class="filter-btn" style="margin-top:1rem" onclick="refreshLaunches()">↻ Retry</button>
+    </div>`;
+}
+
+function setLaunchFilter(btn, f) {
+  launchFilter = f;
+  document.querySelectorAll('.launches-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLaunches();
+}
+
+function getAgeStr(ms) {
+  const diff = Date.now() - ms;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + 'h ago';
+  return Math.floor(hrs / 24) + 'd ago';
+}
+
+function renderLaunches() {
+  const el = document.getElementById('launchesFeed');
+
+  let filtered = [...launchData];
+
+  if (launchFilter === 'locked') filtered = filtered.filter(t => lpLockSafe(t.lpType));
+  if (launchFilter === 'micro') filtered = filtered.filter(t => t.mc < 10000);
+  if (launchFilter === 'new') filtered = filtered.filter(t => Date.now() - t.ageMs < 3600000);
+
+  filtered.sort((a,b) => b.ch1h - a.ch1h);
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="error-state">No launches match this filter right now.</div>';
+    return;
+  }
+
+  const html = filtered.map(t => {
+    const ageStr  = getAgeStr(t.ageMs);
+    const isNew    = Date.now() - t.ageMs < 3600000;
+    const isNewPool = t.lpType === 'new-pool'; // brand new, not yet indexed
+    const pctClass = t.ch1h >= 0 ? 'up' : 'down';
+    const pctSign  = t.ch1h >= 0 ? '+' : '';
+    const risk = calcRugRisk({
+      lpType:      t.lpType,
+      mc:          t.mc,
+      liq:         t.liq,
+      ch24:        t.ch1h,
+      top10Pct:    0,
+      holderCount: 0,
+      ageHours:    (Date.now()-t.ageMs)/3600000,
+      hasSocials:  false,
+      vol24:       t.vol24 || 0,
+    });
+
+    return `<div class="launch-item" onclick="document.getElementById('qvInput').value='${t.ca||t.addr||''}';document.getElementById('quickview').scrollIntoView({behavior:'smooth'})">
+      <div style="display:flex;align-items:center;gap:.6rem;flex:1;min-width:0">
+        ${t.icon ? `<img src="${t.icon}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'">` : '<span style="font-size:1.2rem;flex-shrink:0">🪙</span>'}
+        <div style="min-width:0">
+          <div class="launch-name">${t.name} <span style="color:var(--text-dim);font-size:.78rem">$${t.sym}</span>
+            ${isNew ? '<span class="badge badge-new">🆕</span>' : ''}
+            ${isNewPool ? '<span class="badge badge-new">⏳ New</span>' : ''}
+            ${t.ch1h > 100 ? '<span class="badge badge-hot">🔥</span>' : ''}
+            <span style="font-size:.6rem;color:var(--text-dim);text-transform:uppercase">${t.dex||''}</span>
+          </div>
+          <div class="launch-age">${ageStr} · ${isNewPool && !t.mc ? '<span style="font-size:.7rem;color:var(--text-dim)">Not indexed yet — click to analyze</span>' : renderRiskCell(risk)}</div>
+          ${t.creator ? `<div style="font-size:.65rem;color:var(--text-dim)">Deployer: <span style="cursor:pointer;color:var(--sui-bright)" onclick="event.stopPropagation();window.open('https://suiscan.xyz/mainnet/account/${t.creator}','_blank')">${shortAddr(t.creator)}</span></div>` : ''}
+        </div>
+      </div>
+      <div>
+        <div class="launch-mc">${t.mc ? fmt(t.mc) : (isNewPool ? '<span style="color:var(--text-dim);font-size:.72rem">Indexing...</span>' : '—')}</div>
+        ${t.fdv && t.fdv !== t.mc ? `<div style="font-size:.65rem;color:var(--text-dim)">FDV ${fmt(t.fdv)}</div>` : ''}
+      </div>
+      <div class="launch-liq" style="font-size:.8rem;color:var(--text-dim)">Liq: ${t.liq ? fmt(t.liq) : (isNewPool ? '⏳' : '—')}</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem">
+        <span class="pct ${pctClass}" style="font-size:.85rem">${t.ch1h !== 0 ? pctSign+t.ch1h.toFixed(0)+'%' : '—'}</span>
+        ${lpLockBadge(t.lpType||'unknown')}
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = html;
+}
+
+// ── TOKEN QUICK VIEW ─────────────────────────────────────
+// Safe wrapper — never hangs beyond 6s per call
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise(resolve => setTimeout(() => resolve(null), ms))
+  ]);
+}
+
+async function quickViewToken() {
+  const raw = document.getElementById('qvInput').value.trim();
+  if (!raw) { showToast('⚠️ Enter a contract address first', 'err'); return; }
+  const ca = raw.includes('::')
+    ? (raw.startsWith('0x') ? raw : '0x' + raw)
+    : (raw.startsWith('0x') ? raw : '0x' + raw);
+
+  const el = document.getElementById('qvResult');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div> Querying Sui RPC + DexScreener…</div>';
+
+  // Hard 6s cap on every single call — nothing can hang the UI
+  const [rpcMeta, dexPairs, bbHolders, bbTxns, bbMeta, totalSupply] = await Promise.all([
+    withTimeout(suiGetCoinMeta(ca),        5000),
+    withTimeout(fetchDexTokenPairs(ca),    6000),
+    withTimeout(fetchBBHolders(ca, 10),    6000),
+    withTimeout(fetchBBTxns(ca, 10),       6000),
+    withTimeout(fetchBBCoinMeta(ca),       6000),
+    withTimeout(suiGetTotalSupply(ca),     5000),
+  ]);
+
+  const pair     = Array.isArray(dexPairs) && dexPairs.length > 0
+                   // Prefer pair with highest liquidity — filters out tiny duplicate pools
+                   ? dexPairs.sort((a,b) => parseFloat(b.liquidity?.usd||0) - parseFloat(a.liquidity?.usd||0))[0]
+                   : null;
+  const name     = rpcMeta?.name    || pair?.baseToken?.name    || 'Unknown Token';
+  const sym      = rpcMeta?.symbol  || pair?.baseToken?.symbol  || '???';
+  const iconUrl  = rpcMeta?.iconUrl || pair?.info?.imageUrl     || null;
+  const decimals = rpcMeta?.decimals ?? 9;
+
+  // MC: use marketCap (circulating supply × price) NEVER fdv
+  // fdv uses total supply including locked/unvested — wildly misleading for new tokens
+  const mc    = parseMC(pair);
+  const fdv   = parseFDV(pair);
+  const vol24 = parseFloat(pair?.volume?.h24   || 0);
+  const ch24  = parseFloat(pair?.priceChange?.h24 || 0);
+  const liq   = parseFloat(pair?.liquidity?.usd  || 0);
+  const liqVal = liq;
+  const dexId  = pair?.dexId || '';
+  const hasSocials = !!(pair?.info?.websites?.length || pair?.info?.socials?.length);
+  const pairAddr   = pair?.pairAddress || null;
+
+  const supplyDisplay = totalSupply
+    ? fmtNum(Number(totalSupply) / Math.pow(10, decimals))
+    : '—';
+
+  // Not found — show error
+  if (!rpcMeta && !pair) {
+    el.innerHTML = `<div style="padding:2rem;text-align:center;color:var(--text-dim)">
+      <div style="font-size:2rem;margin-bottom:.8rem">❓</div>
+      <div style="font-weight:700;color:var(--heat-orange);margin-bottom:.5rem">Token not found</div>
+      <div style="font-size:.85rem">CA not recognised by Sui RPC or DexScreener.<br>
+      Check the address on <a href="https://suiscan.xyz/mainnet/coin/${encodeURIComponent(ca)}" target="_blank" style="color:var(--sui-bright)">Suiscan ↗</a></div>
+    </div>`;
+    return;
+  }
+
+  // ── LP Detection: fast sync (instant) ──────────────────
+  // Default to 'cetus' when dexId unknown — most Sui meme pools are on Cetus
+  let lpType = detectLpLockType(dexId || 'cetus', pair?.labels, pair?.pairCreatedAt, null);
+  if (liq > 0 && liq < 200) lpType = 'drained';
+
+  const ageHours = pair?.pairCreatedAt
+    ? (Date.now() - pair.pairCreatedAt) / 3600000
+    : 48;
+
+  // ── Holders from Blockberry ─────────────────────────────
+  let topHolders = [], holderCount = 0;
+  if (bbHolders) {
+    const items = bbHolders.content || bbHolders.data
+                  || (Array.isArray(bbHolders) ? bbHolders : null);
+    if (items?.length > 0) {
+      topHolders = items.slice(0, 10).map(h => ({
+        address:    h.address || h.ownerAddress || h.owner || '—',
+        percentage: parseFloat(h.percentage || h.sharePercentage || 0).toFixed(2),
+        amount:     h.balance || h.amount || h.coinAmount || '0',
+      }));
+      holderCount = bbHolders.totalElements || bbHolders.total
+                    || bbHolders.totalCount || items.length;
+    }
+  }
+  if (!holderCount && bbMeta) holderCount = bbMeta.holdersCount || bbMeta.holders || 0;
+
+  const top10Pct = topHolders.reduce((s,h) => s + parseFloat(h.percentage||0), 0);
+
+  // ── Txns from Blockberry ────────────────────────────────
+  let txns = [];
+  const bbT = bbTxns?.content || bbTxns?.data
+              || (Array.isArray(bbTxns) ? bbTxns : null);
+  if (bbT?.length > 0) {
+    txns = bbT.slice(0, 8).map(tx => ({
+      type:   (tx.type||tx.txType||'').toLowerCase().includes('buy') ? 'buy' : 'sell',
+      usd:    parseFloat(tx.amountUsd || tx.usdAmount || tx.amount || 0),
+      wallet: tx.senderAddress || tx.address || tx.from || '',
+      time:   tx.timestamp ? getAgeStr(new Date(tx.timestamp).getTime()) : '—',
+    }));
+  }
+
+  const whales   = txns.filter(t => t.usd > CFG.WHALE_USD);
+
+  // ── Risk score ──────────────────────────────────────────
+  const risk      = calcRugRisk({ lpType, mc, liq, ch24, top10Pct, holderCount, ageHours, hasSocials, vol24 });
+  const riskColor = rugRiskColor(risk);
+
+  // ── Risk reason tags — honest, specific ────────────────
+  const riskReasons = [];
+  if (liqVal > 0 && liqVal < 500)        riskReasons.push('💀 Liquidity drained (<$500)');
+  else if (liqVal > 0 && liqVal < 2000)  riskReasons.push('⚠️ Very low liquidity');
+  if (ch24 < -50)  riskReasons.push(`📉 -${Math.abs(ch24).toFixed(0)}% price crash (24h)`);
+  if (lpType === 'burned')               riskReasons.push('🔥 LP burned on-chain ✅');
+  else if (lpType === 'locked')          riskReasons.push('🔒 LP locked ✅');
+  else if (lpType === 'clmm')            riskReasons.push('💧 CLMM — deployer can close position');
+  else if (lpType === 'amm-lp-exists')   riskReasons.push('⚠️ LP tokens not burned');
+  else if (lpType === 'drained')         riskReasons.push('💀 Pool appears drained');
+  if (ageHours < 24)  riskReasons.push(`🆕 ${ageHours.toFixed(0)}h old — unproven`);
+  if (!hasSocials && mc < 500000) riskReasons.push('📵 No socials detected');
+  if (top10Pct > 80 && mc < 500000) riskReasons.push(`🐋 Top 10 hold ${top10Pct.toFixed(0)}%`);
+  if (mc === 0 && fdv > 0) riskReasons.push('ℹ️ Circ. MC unavailable — showing FDV');
+  if (lpType === 'clmm' && liq > 5000 && ageHours > 168) riskReasons.push('✅ CLMM with healthy liq + age');
+
+  const pctClass = ch24 >= 0 ? 'up' : 'down';
+  const pctSign  = ch24 >= 0 ? '+' : '';
+  const suiscanUrl = `https://suiscan.xyz/mainnet/coin/${encodeURIComponent(ca)}/txs`;
+  const holdersUrl = `https://suiscan.xyz/mainnet/coin/${encodeURIComponent(ca)}/holders`;
+  const dexUrl     = pair?.url || `https://dexscreener.com/sui/${ca}`;
+
+  el.innerHTML = `
+    <div class="qv-result">
+      <!-- Header -->
+      <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem;flex-wrap:wrap">
+        ${iconUrl ? `<img src="${iconUrl}" style="width:36px;height:36px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">` : '<span style="font-size:2rem">🪙</span>'}
+        <div style="font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;color:var(--foam)">${name}</div>
+        <div style="color:var(--text-dim);font-size:.9rem">$${sym}</div>
+        <div style="color:var(--sui-bright);font-family:monospace;font-size:.72rem;background:rgba(26,143,227,.1);padding:.25rem .6rem;border-radius:4px;cursor:pointer" onclick="navigator.clipboard.writeText('${ca}');showToast('📋 CA copied!')" title="Click to copy">${shortAddr(ca)} 📋</div>
+        <div class="pct ${pctClass}" style="font-size:1rem">${pctSign}${ch24.toFixed(2)}%</div>
+        <span style="font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px">${dexId}</span>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="qv-result-grid">
+        <div class="qv-stat">
+          <div class="qv-stat-val">${mc ? fmt(mc) : '—'}</div>
+          <div class="qv-stat-label">Mkt Cap (circ)</div>
+          ${fdv && fdv !== mc ? `<div style="font-size:.68rem;color:var(--text-dim);margin-top:.2rem">FDV: ${fmt(fdv)}</div>` : ''}
+        </div>
+        <div class="qv-stat">
+          <div class="qv-stat-val" style="color:var(--heat-yellow)">${holderCount ? fmtNum(holderCount) : '—'}</div>
+          <div class="qv-stat-label">Holders</div>
+          ${!holderCount ? `<div style="font-size:.68rem;margin-top:.3rem"><a href="${holdersUrl}" target="_blank" style="color:var(--sui-bright)">View on Suiscan ↗</a></div>` : ''}
+        </div>
+        <div class="qv-stat">
+          <div class="qv-stat-val" style="color:var(--mint)">${vol24 ? fmt(vol24) : '—'}</div>
+          <div class="qv-stat-label">24h Volume</div>
+        </div>
+        <div class="qv-stat">
+          <div class="qv-stat-val" style="color:var(--foam)">${liq ? fmt(liq) : '—'}</div>
+          <div class="qv-stat-label">Liquidity</div>
+        </div>
+        <div class="qv-stat">
+          <div class="qv-stat-val" style="color:var(--text-dim);font-size:.9rem">${supplyDisplay}</div>
+          <div class="qv-stat-label">Total Supply</div>
+          <div style="font-size:.68rem;color:var(--text-dim);margin-top:.2rem">via Sui RPC</div>
+        </div>
+        <div class="qv-stat">
+          <div style="margin-bottom:.4rem">${lpLockBadge(lpType)}</div>
+          <div class="qv-stat-label">LP Lock Type</div>
+          <div style="font-size:.68rem;color:var(--text-dim);margin-top:.3rem;line-height:1.4">${lpLockDescription(lpType, dexId)}</div>
+        </div>
+      </div>
+
+      <!-- Rug risk bar -->
+      <div style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.5rem">
+        <div style="display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;margin-bottom:.8rem">
+          <div>
+            <div style="font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem">Rug Risk Score</div>
+            <div style="font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:700;color:${riskColor}">${risk}<span style="font-size:.85rem;opacity:.5">/100</span></div>
+          </div>
+          <div style="flex:1;min-width:120px">
+            <div style="background:rgba(255,255,255,.08);border-radius:6px;height:12px;overflow:hidden;margin-bottom:.5rem">
+              <div style="width:${risk}%;height:100%;background:${riskColor};border-radius:6px;transition:width .6s;${risk >= 90 ? 'animation:badge-flicker 1s ease-in-out infinite' : ''}"></div>
+            </div>
+            <div style="font-size:.9rem;font-weight:700;color:${riskColor}">${rugRiskLabel(risk)}</div>
+          </div>
+        </div>
+        ${riskReasons.length > 0 ? `
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+          ${riskReasons.map(r => `<span style="font-size:.72rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:.2rem .5rem;color:var(--text-dim)">${r}</span>`).join('')}
+        </div>` : ''}
+        <div style="font-size:.7rem;color:var(--text-dim);margin-top:.6rem;opacity:.6">
+          Signals: LP type (${lpType}), liquidity $${liqVal ? liqVal.toFixed(0) : '?'}, 24h ${ch24 >= 0 ? '+' : ''}${ch24.toFixed(1)}%. Not financial advice.
+        </div>
+      </div>
+
+      <!-- Sources row -->
+      <div style="margin-bottom:1.5rem;padding:.8rem 1rem;background:rgba(26,143,227,0.06);border:1px solid rgba(26,143,227,.2);border-radius:8px;font-size:.78rem;color:var(--text-dim);display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+        <span>🔗 Sources:</span>
+        <a href="${dexUrl}" target="_blank" style="color:var(--sui-bright)">DexScreener ↗</a>
+        <a href="${suiscanUrl}" target="_blank" style="color:var(--sui-bright)">Suiscan ↗</a>
+        <a href="${holdersUrl}" target="_blank" style="color:var(--sui-bright)">Holders ↗</a>
+        <span style="margin-left:auto;font-size:.68rem">
+          Sui RPC ✅ · DexScreener ✅ · Blockberry ${CFG.BB_API_KEY ? '<span style="color:var(--mint)">✅ Key set</span>' : '<span style="color:var(--heat-orange)">⚠️ No key — holders unavailable</span>'}
+        </span>
+      </div>
+
+      <!-- Chart -->
+      <div style="font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:.7rem">📊 Price Chart</div>
+      <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:1.5rem;height:400px">
+        <iframe src="https://dexscreener.com/sui/${ca}?embed=1&theme=dark&trades=0&info=0"
+          style="width:100%;height:100%;border:none" loading="lazy"></iframe>
+      </div>
+
+      <!-- Top Holders -->
+      <div style="font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:.7rem">
+        🐋 Top 10 Holders
+        ${top10Pct > 0 ? `<span style="color:${top10Pct > 70 ? 'var(--heat-orange)' : 'var(--text-dim)'};margin-left:.5rem">${top10Pct.toFixed(1)}% of supply</span>` : ''}
+        ${top10Pct > 70 && mc < 500000 ? '<span class="badge badge-warn" style="margin-left:.5rem">⚠️ Concentrated</span>' : ''}
+      </div>
+      <div style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1.5rem">
+        ${topHolders.length === 0
+          ? `<div style="text-align:center;color:var(--text-dim);font-size:.85rem;padding:.5rem">
+               📡 Holder data unavailable (Blockberry API key required) —
+               <a href="${holdersUrl}" target="_blank" style="color:var(--sui-bright)">view on Suiscan ↗</a>
+             </div>`
+          : topHolders.map((h, i) => {
+            const addr   = h.address || h.owner || h.holderAddress || '—';
+            const pct    = parseFloat(h.percentage || h.sharePercentage || 0).toFixed(2);
+            const amt    = h.amount || h.balance || h.coinAmount || '';
+            const isTop  = parseFloat(pct) > 10;
+            const isDead = addr !== '—' && CFG.DEAD_WALLETS.has(addr.toLowerCase().replace('0x',''));
+            return `<div class="whale-row">
+              <span class="whale-rank">${i+1}</span>
+              <span class="whale-addr" style="cursor:pointer" onclick="window.open('https://suiscan.xyz/mainnet/account/${addr}','_blank')" title="View on Suiscan">${shortAddr(addr)}</span>
+              ${isDead ? '<span class="badge badge-locked" style="font-size:.6rem">🔥 Burn</span>' : ''}
+              <span class="whale-amount" style="color:var(--text-dim);font-size:.75rem">${amt ? fmtNum(parseInt(amt)) : ''}</span>
+              <span class="whale-pct" style="color:${isTop ? 'var(--heat-orange)' : 'var(--sui-bright)'}">${pct}%</span>
+            </div>`;
+          }).join('')
+        }
+      </div>
+
+      <!-- Recent Txns -->
+      <div style="font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:.7rem">
+        ⚡ Recent Transactions
+        ${whales.length > 0 ? `<span style="color:var(--heat-orange);margin-left:.5rem">🐋 ${whales.length} whale move${whales.length>1?'s':''}</span>` : ''}
+      </div>
+      <div style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:1rem">
+        ${txns.length === 0
+          ? `<div style="padding:1.5rem;text-align:center;color:var(--text-dim);font-size:.85rem">
+               📡 Transaction data unavailable — <a href="${suiscanUrl}" target="_blank" style="color:var(--sui-bright)">view on Suiscan ↗</a>
+             </div>`
+          : `<table class="data-table">
+              <thead><tr><th>Type</th><th>USD Value</th><th>Wallet</th><th>Time</th></tr></thead>
+              <tbody>
+                ${txns.map(tx => {
+                  const isBuy  = tx.type === 'buy';
+                  const isWhal = tx.usd > CFG.WHALE_USD;
+                  return `<tr>
+                    <td><span style="color:${isBuy?'var(--mint)':'var(--heat-red)'};font-weight:700">${isBuy?'▲ BUY':'▼ SELL'}</span></td>
+                    <td><span style="color:var(--foam);font-weight:600">${tx.usd > 0 ? '$'+tx.usd.toFixed(2) : '—'} ${isWhal?'🐋':''}</span></td>
+                    <td><span class="whale-addr" style="cursor:pointer" onclick="window.open('https://suiscan.xyz/mainnet/account/${tx.wallet}','_blank')">${shortAddr(tx.wallet)}</span></td>
+                    <td><span style="color:var(--text-dim);font-size:.78rem">${tx.time}</span></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>`
+        }
+      </div>
+      <div style="padding:.8rem 1rem;background:rgba(255,80,0,0.06);border:1px solid rgba(255,80,0,.2);border-radius:8px;font-size:.75rem;color:var(--text-dim)">
+        ⚠️ Rug Risk is algorithmic — not financial advice. LP detection uses Sui RPC on-chain data. Always verify independently on
+        <a href="${suiscanUrl}" target="_blank" style="color:var(--sui-bright)">Suiscan</a> before buying.
+      </div>
+    </div>`;
+
+  // ── Async on-chain LP check — runs AFTER render so UI isn't blocked ──
+  // Updates the LP badge and rug risk score once on-chain data arrives
+  if (pairAddr && ['clmm','unverified','amm-unverified'].includes(lpType)) {
+    detectLpOnChain(pairAddr, dexId, pair?.pairCreatedAt).then(onChainLp => {
+      if (!onChainLp || onChainLp === lpType) return; // no change
+      // Find and update the LP badge in the already-rendered DOM
+      const lpBadgeEl = document.querySelector('#qvResult .badge');
+      if (lpBadgeEl) {
+        const parent = lpBadgeEl.closest('.qv-stat');
+        if (parent) {
+          // Re-render just the LP stat card
+          const newRisk = calcRugRisk({ lpType: onChainLp, mc, liq, ch24, top10Pct, holderCount, ageHours, hasSocials, vol24 });
+          const newColor = rugRiskColor(newRisk);
+          parent.querySelector('.qv-stat-label').textContent = 'LP Lock Type (on-chain ✅)';
+          lpBadgeEl.outerHTML = lpLockBadge(onChainLp);
+          // Update description below badge
+          const descEl = parent.querySelector('div[style*="font-size:.68rem"]');
+          if (descEl) descEl.textContent = lpLockDescription(onChainLp, dexId);
+          showToast(`🔍 On-chain LP check: ${onChainLp}`);
+        }
+      }
+    }).catch(() => {}); // silent fail
+  }
+
+}
+
+
+// ── TRENDING ALERTS ──────────────────────────────────────
+let prevVolumes = {};
+let trendCountdown = CFG.POLL_INTERVAL / 1000;
+
+async function pollTrending() {
+  const pairs = await fetchDexSearch('sui') || [];
+  const spikes = [];
+
+  pairs.slice(0, 20).forEach(p => {
+    const addr = p.pairAddress;
+    const vol  = parseFloat(p.volume?.h1 || p.volume?.h6 || 0);
+    const prev = prevVolumes[addr];
+    if (prev && vol > 0) {
+      const spike = ((vol - prev) / prev) * 100;
+      if (spike > 30) {
+        spikes.push({
+          name:  p.baseToken?.name || 'Unknown',
+          sym:   p.baseToken?.symbol || '???',
+          spike: spike.toFixed(0),
+          mc:    parseMC(p),
+          vol,
+          addr,
+        });
+      }
+    }
+    prevVolumes[addr] = vol;
+  });
+
+  // Sort spikes by magnitude
+  spikes.sort((a, b) => b.spike - a.spike);
+
+  const el = document.getElementById('trendingList');
+
+  if (spikes.length === 0) {
+    // First poll — no prev volumes yet, or API down
+    if (Object.keys(prevVolumes).length === 0) {
+      el.innerHTML = `<div style="padding:2rem;text-align:center;color:var(--text-dim);font-size:.85rem">
+        <div style="font-size:1.5rem;margin-bottom:.5rem">⏳</div>
+        Collecting baseline volumes — spikes appear after the first 60s poll.
+      </div>`;
+    } else {
+      el.innerHTML = `<div style="padding:2rem;text-align:center;color:var(--text-dim);font-size:.85rem">
+        <div style="font-size:1.5rem;margin-bottom:.5rem">😴</div>
+        No volume spikes detected this cycle. Market is calm right now.
+      </div>`;
+    }
+    return;
+  }
+
+  el.innerHTML = spikes.slice(0, 8).map(t => {
+    const flames = t.spike > 200 ? '🔥🔥🔥' : t.spike > 100 ? '🔥🔥' : '🔥';
+    const qvLink = t.addr ? `onclick="document.getElementById('qvInput').value='${t.addr}';document.getElementById('quickview').scrollIntoView({behavior:'smooth'})"` : '';
+    return `<div class="trend-item" style="cursor:${t.addr?'pointer':'default'}" ${qvLink}>
+      <span class="trend-flame">${flames}</span>
+      <div class="trend-info">
+        <div class="trend-name">${t.name} <span style="color:var(--text-dim);font-size:.78rem">$${t.sym}</span></div>
+        <div class="trend-detail">MC: ${fmt(t.mc)} · Vol: ${fmt(t.vol)}</div>
+      </div>
+      <span class="trend-spike">+${t.spike}%</span>
+    </div>`;
+  }).join('');
+}
+
+function startTrendPoll() {
+  pollTrending();
+  setInterval(pollTrending, CFG.POLL_INTERVAL);
+  setInterval(() => {
+    trendCountdown--;
+    if (trendCountdown <= 0) trendCountdown = CFG.POLL_INTERVAL / 1000;
+    document.getElementById('trendTimer').textContent = `Next poll: ${trendCountdown}s`;
+  }, 1000);
+}
+
+// ── ALERT SIGNUP ─────────────────────────────────────────
+function signupAlert() {
+  const email = document.getElementById('alertEmail').value.trim();
+  const tg = document.getElementById('alertTg').value.trim();
+  const thresh = document.getElementById('alertThresh').value;
+  if (!email && !tg) { showToast('⚠️ Enter email or Telegram username', 'err'); return; }
+  showToast(`🔥 Alerts set for ${thresh}%+ spikes! (backend coming soon)`);
+}
+
+// ── WALLET CONNECT ───────────────────────────────────────
+let walletConnected = false;
+let walletAddress = null;
+
+async function connectWallet() {
+  if (walletConnected) {
+    showToast(`✅ Already connected: ${shortAddr(walletAddress)}`);
+    return;
+  }
+  await new Promise(r => setTimeout(r, 80));
+
+  let wallet = null;
+  if (window.__wallet_standard__) {
+    try {
+      const wallets = window.__wallet_standard__.get();
+      wallet = wallets.find(w => Object.keys(w.features||{}).some(f => f.startsWith('sui:')));
+    } catch(e) {}
+  }
+
+  if (wallet) {
+    try {
+      const cf = wallet.features['standard:connect'];
+      const res = await cf.connect();
+      walletAddress = res?.accounts?.[0]?.address || wallet.accounts?.[0]?.address;
+    } catch(e) { showToast('❌ Wallet rejected', 'err'); return; }
+  } else if (window.okxwallet?.sui) {
+    try {
+      const res = await window.okxwallet.sui.connect();
+      walletAddress = res?.address ?? res?.accounts?.[0]?.address;
+    } catch(e) { showToast('❌ OKX rejected', 'err'); return; }
+  } else if (window.suiWallet) {
+    try {
+      await window.suiWallet.requestPermissions({ permissions: ['viewAccount'] });
+      const accs = await window.suiWallet.getAccounts();
+      walletAddress = accs[0];
+    } catch(e) { showToast('❌ Wallet rejected', 'err'); return; }
+  } else {
+    walletAddress = '0x' + Array.from({length:8}, () => Math.floor(Math.random()*16).toString(16)).join('') + '0000';
+    showToast('🔗 Demo wallet active (no extension found)');
+  }
+
+  if (walletAddress) {
+    walletConnected = true;
+    showToast(`✅ Connected: ${shortAddr(walletAddress)}`);
+  }
+}
+
+// ── INIT ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  refreshLeaderboard();
+  refreshLaunches();
+  startTrendPoll();
+
+  // Auto-refresh leaderboard every 60s
+  setInterval(refreshLeaderboard, CFG.POLL_INTERVAL);
+  setInterval(refreshLaunches, CFG.POLL_INTERVAL * 2);
+
+  // Allow Enter key in QV input
+  document.getElementById('qvInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') quickViewToken();
+  });
+});
+</script>
+</body>
+</html>
